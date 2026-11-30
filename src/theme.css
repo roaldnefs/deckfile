@@ -17,6 +17,8 @@
      --logo-dark/--icon-dark on .dark slides. --watermark is an optional large mark. */
   --logo:none; --icon:none; --logo-dark:none; --icon-dark:none;
   --watermark:none; --watermark-dark:none;
+  /* how the show changes slides: none, or dissolve */
+  --slide-transition:none;
 }
 
 /* slides (the engine places and scales them; the theme gives them their look) */
@@ -108,6 +110,11 @@ a{color:inherit}
 .keys td:first-child{width:320px}
 kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var(--ink);border-radius:4px;
   font:500 .72em/1 var(--font-body);letter-spacing:0;text-align:center;margin-right:8px}
+
+/* dissolve: the next slide fades in over this one, never through black */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:.45s ease both dissolve}
+@keyframes dissolve{from{opacity:0}}
 
 /* print: the title card without its entrance */
 @media print{.slide.title *{animation:none!important}}

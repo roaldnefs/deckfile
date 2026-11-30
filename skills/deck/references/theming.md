@@ -20,6 +20,7 @@ CSS under `/* deck-specific */`. The `data-deck="engine"` blocks are never edite
 | `--logo` / `--icon` | Logo on light slides (bottom-left) / icon on title and closing | `none` |
 | `--logo-dark` / `--icon-dark` | The same, on `.dark` slides | `none` |
 | `--watermark` / `--watermark-dark` | Optional large low-contrast mark, bottom-right | `none` |
+| `--slide-transition` | How the show changes slides: `none` or `dissolve`, see [Transitions](#transitions) | `none` |
 
 `--ink`, `--muted`, `--accent`, `--panel` and `--paper` are derived from the tokens above
 and re-pointed by `.dark`; don't set them in `:root`.
@@ -89,3 +90,7 @@ h1,h2{font-family:var(--font-body);text-transform:uppercase;letter-spacing:.01em
 
 Override, don't fork: keep the engine blocks intact, so `deckfile update` can
 bring in later engine fixes without merge pain.
+
+## Transitions
+
+`--slide-transition` on `:root`, set to any value but `none`, makes the show change slides inside a view transition, typed `forward` or `backward`. The theme animates `::view-transition-old(root)` and `::view-transition-new(root)`, by direction with `html:active-view-transition-type(backward)`. Keep it short and calm. The default theme has a dissolve, off until you set `--slide-transition:dissolve`. The edit view, the presenter's panes, print and reduced motion change slides at once. How a build appears is `.build` and `.build.on`.

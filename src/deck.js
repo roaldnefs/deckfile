@@ -18,6 +18,8 @@
     data-skip on a section             left out of the show, its numbers and the print; the edit view still shows it
     data-public on the stage           a public copy made in the edit view, to hand out: it has no edit view
   The engine sets .current on the slide shown, .on on each build revealed, and adds a <span class="counter"> to every slide.
+  Transitions: --slide-transition on :root, in the theme, changes slides in a view transition, typed forward or backward;
+    the theme animates ::view-transition-old(root) and ::view-transition-new(root). Builds are the theme's .build and .build.on.
   URL: ?print opens the print dialog once loaded; ?presenter is the presenter window; ?view is one read-only slide, used
   for the presenter's panes and the edit view's thumbnails and layout previews.
   The README describes the presenter and edit views.
@@ -83,14 +85,31 @@
       select(null);
     }
     clearTimeout(autoTimer);
+    const from = i;
     i = clamp(n, 0, slides.length - 1);
-    slides.forEach((s, k) => s.classList.toggle('current', k === i));
+    // the slide's builds are set while it is still hidden; then it shows, in a view transition when the theme has one
     builds(slides[i]).forEach(b => b.classList.toggle('on', built));
+    turn(from, () => slides.forEach((s, k) => s.classList.toggle('current', k === i)));
     if (mode === 'deck') store.set(i);
     drawNotes();
     if (mode === 'deck' && !built && slides[i].dataset.auto !== undefined) autoBuild(+slides[i].dataset.auto || 500);
     if (editing) drawEdit();
     sync();
+  }
+  // Transitions. A theme that sets --slide-transition on :root (any value but none) has the show change slides inside
+  // document.startViewTransition, typed forward or backward, and animates ::view-transition-old(root) and -new(root).
+  // Not in the edit view, the presenter's panes or print, nor for reduced motion; in a browser without typed view
+  // transitions the slide just changes. The state (i, builds) changes at once, so a second press while one runs goes on
+  // from the new slide
+  const transitions = () => mode === 'deck' && !editing && 'types' in (window.ViewTransition?.prototype || {}) &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !['', 'none'].includes(getComputedStyle(document.documentElement).getPropertyValue('--slide-transition').trim());
+  function turn(from, draw) {
+    if (from === i || !transitions()) return draw();
+    const t = document.startViewTransition({ update: draw, types: [i > from ? 'forward' : 'backward'] });
+    // a press while one runs skips its animation; that is expected, not an error
+    t.ready.catch(() => {});
+    t.finished.catch(() => {});
   }
   function autoBuild(delay) {
     const step = () => {

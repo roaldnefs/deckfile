@@ -569,6 +569,48 @@ test.describe('slide view', () => {
     expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
   });
 
+  test('assets in the deck\'s own block show as images, CSS and fonts, and stay out of what it writes', async ({ page }) => {
+    // a 1x1 PNG, and the same as a CSS background; the font is the deck's own, by name
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const slide = `<section class="slide">\n  <h2>Assets</h2>\n  <img class="a" data-asset="dot" alt="A dot">\n  <div class="b" style="width:10px;height:10px;background-image:var(--asset-dot)"></div>\n</section>`;
+    const html = readFileSync(deck, 'utf8').replace(/<div id="stage">[\s\S]*?<\/div>\s*<script data-deck="engine">/,
+      `<div id="stage">\n\n${slide}\n\n</div>\n\n<script data-deck="engine">`)
+      .replace(/<\/body>\s*<\/html>\s*$/, `<script type="application/json" data-deck="assets">\n{"dot":"${png}"}\n</script>\n</body>\n</html>\n`);
+    await fakeDialog(page);
+    await page.goto(pathToFileURL(tempFile(html)).href);
+    await expect.poll(() => page.locator(`${CUR} img.a`).evaluate(i => i.naturalWidth)).toBe(1);
+    expect(await page.locator(`${CUR} .b`).evaluate(d => getComputedStyle(d).backgroundImage)).toContain('data:image/png');
+    // the saved file has the data once, in the block: not in the <img>, not in a style
+    await page.keyboard.press('e');
+    const saved = await save(page);
+    expect(saved.split(png).length - 1).toBe(1);
+    expect(stageOf(saved)).toContain('<img class="a" data-asset="dot" alt="A dot">');
+    expect(saved).not.toContain('--asset-dot:url');
+  });
+
+  test('an SVG asset may have quotes; a font asset loads; a public copy keeps only the assets it uses', async ({ page }) => {
+    const svg = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="5" height="5"/>`;
+    const block = JSON.stringify({ mark: svg, 'used-one': svg, spare: svg, font: 'data:font/woff2;base64,AAAA' });
+    const slides = `<section class="slide">\n  <h2>Assets</h2>\n  <p class="b" style="background-image:var(--asset-mark)">Text</p>\n  <img data-asset="used-one" alt="">\n</section>\n\n` +
+      `<section class="slide" data-skip>\n  <img data-asset="spare" alt="">\n</section>`;
+    const html = readFileSync(deck, 'utf8').replace(/<div id="stage">[\s\S]*?<\/div>\s*<script data-deck="engine">/,
+      `<div id="stage">\n\n${slides}\n\n</div>\n\n<script data-deck="engine">`)
+      .replace('</head>', '<style>@font-face{font-family:"Brand";src:local("asset:font")}</style>\n</head>')
+      .replace(/<\/body>\s*<\/html>\s*$/, () => `<script type="application/json" data-deck="assets">\n${block}\n</script>\n</body>\n</html>\n`);
+    await page.goto(pathToFileURL(tempFile(html)).href);
+    expect(await page.locator('.b').evaluate(p => getComputedStyle(p).backgroundImage)).toContain('data:image/svg+xml');
+    // the face of the style sheet, and the one with the data
+    expect(await page.evaluate(() => [...document.fonts].filter(f => f.family.replace(/"/g, '') === 'Brand').length)).toBe(2);
+    await page.evaluate(() => { delete window.showSaveFilePicker; });
+    await page.keyboard.press('e');
+    await page.locator('.e-save').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.e-copy-go').click()]);
+    const copy = readFileSync(await download.path(), 'utf8');
+    // the last one: the engine's own comment names the tag too
+    const kept = copy.split('<script type="application/json" data-deck="assets">').at(-1).split('</script>')[0];
+    expect(Object.keys(JSON.parse(kept))).toEqual(['mark', 'used-one', 'font']);
+  });
+
   test('a click on a control of a slide does not move the deck', async ({ page }) => {
     await page.goto(pathToFileURL(tempFile(firstSlide(readFileSync(deck, 'utf8'), CONTROLS))).href);
     await page.locator(`${CUR} input`).click();
@@ -3384,6 +3426,19 @@ test.describe('themes', () => {
     await page.goto(pathToFileURL(tempFile(html)).href);
     expect(await shownLogo(page)).toBe('Dark logo');
     expect(await both(page)).toBe('rgb(255, 0, 0)');
+  });
+
+  test('a public copy leaves out the assets only another theme uses', async ({ page }) => {
+    const block = `<script type="application/json" data-deck="assets">\n{\n"sun":"${PNG}",\n"moon":"${PNG}"\n}\n</script>\n`;
+    const html = themed(readFileSync(deck, 'utf8'), '<section class="slide">\n  <h2>A</h2>\n  <img data-theme="light" data-asset="sun" alt="">\n  <img data-theme="dark" data-asset="moon" alt="">\n</section>')
+      .replace(/<\/body>\s*<\/html>\s*$/, block + '</body>\n</html>\n');
+    await page.goto(pathToFileURL(tempFile(html)).href);
+    await page.evaluate(() => { delete window.showSaveFilePicker; });
+    await page.keyboard.press('e');
+    await page.locator('.e-save').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#edit-copy .e-copy-go').click()]);
+    const kept = readFileSync(await download.path(), 'utf8').split('<script type="application/json" data-deck="assets">').at(-1).split('</script>')[0];
+    expect(Object.keys(JSON.parse(kept))).toEqual(['sun']);
   });
 
   test('moving an element in the edit view passes over those of another theme', async ({ page }) => {

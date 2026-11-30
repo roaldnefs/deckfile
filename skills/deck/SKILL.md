@@ -46,7 +46,7 @@ Get the user's go-ahead on the outline. Restructuring an outline is cheap; restr
 2. Set `<html lang>` and `<title>`.
 3. Delete every example `<section>` between `<div id="stage">` and its closing `</div>`. Write the new slides there, using markup from `references/components.md`. Keep `<template data-deck="layouts">` before the stage, as the edit view's **New slide** offers those layouts.
 4. Brand (if any): change the tokens in `:root` of `<style data-deck="theme">` and the Google Fonts `<link>`, as described in `references/theming.md`. Deck-specific CSS goes in the last `<style>`, under `/* deck-specific */`.
-5. Copy images the user supplied next to `index.html` and reference them by relative path.
+5. Copy images the user supplied next to `index.html` and reference them by relative path. If the user wants the deck as one file with nothing beside it, put them in the assets block instead (see `references/components.md`); write that block with a script, and never read it.
 
 **Never edit the `<style data-deck="engine">` or `<script data-deck="engine">` blocks.** They are replaced whole when the engine is updated (`npx github:roaldnefs/deckfile update <slug>/index.html`). If the engine truly can't do something, add CSS under the deck-specific heading. If behaviour is needed, add a separate small `<script>` after the engine's, and say why.
 
@@ -62,7 +62,7 @@ Before you report the deck as done, check it and fix what fails:
 - [ ] Every slide is `<section class="slide …">` inside `#stage` and ends with an `s-notes` div.
 - [ ] Every number, chart or quote that isn't from a source the user gave says so on the slide, in a `<p class="small">Illustrative data</p>` line. **Never present an invented figure as fact.**
 - [ ] The only external URL in `<head>` is Google Fonts. There are no CDN scripts and no remote images.
-- [ ] Images are relative files that exist. Nothing is base64-encoded except small SVG logos.
+- [ ] Images are relative files that exist, or names in the assets block. Nothing else is base64-encoded except small SVG logos.
 - [ ] Every font is openly licensed (for example SIL OFL), and no commercial face is named, even as a fallback.
 - [ ] The `data-deck="engine"` blocks are unchanged from the template (`npx github:roaldnefs/deckfile update --check <slug>/index.html` exits 0).
 - [ ] In a deck with `data-themes`, what differs between themes carries `data-theme`, and every theme renders every slide.

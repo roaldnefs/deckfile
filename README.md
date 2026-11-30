@@ -200,7 +200,32 @@ to one theme a `data-theme`:
 
 Photographs live beside the deck as ordinary files and are referenced by
 relative path. Inline small things such as logos and icons as SVG; don't
-base64 large images into the HTML.
+base64 large images into the slides.
+
+### Assets
+
+A deck that has to travel as one file, by email or chat, can carry its images
+and fonts in a block at its end, one per line. The slides name them:
+
+```html
+<img data-asset="team" alt="The team">
+<div style="background-image:var(--asset-team)"></div>
+<style>@font-face{font-family:"Brand";font-weight:700;src:local("asset:brand-bold")}</style>
+…
+<script type="application/json" data-deck="assets">
+{
+"team":"data:image/jpeg;base64,…",
+"brand-bold":"data:font/woff2;base64,…"
+}
+</script>
+</body>
+```
+
+- The names are letters, digits, `-` and `_`.
+- The data is in the file once. Saving, the thumbnails and the Suggest prompt
+  leave it out of the slides, so they stay short to read and to diff.
+- A public copy keeps only the assets it uses.
+- A deck without the block works as it does without this.
 
 ## Editing and suggesting
 

@@ -634,6 +634,11 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
                                         block or a <link rel="icon"> in <head>. Without it, an element is in every theme.
     The theme is chosen in the edit view and written by Save; a public copy keeps only that theme.
   The engine sets .current on the slide shown, .on on each build revealed, and adds a <span class="counter"> to every slide.
+  Assets: <script type="application/json" data-deck="assets"> after the slides holds the deck's images and fonts as data URIs,
+    one per line: the deck is one file with nothing beside it, and the slides stay short to read.
+    <img data-asset="max" alt="">   the image named max        background-image:var(--asset-max)   the same, in CSS
+    @font-face{font-family:"Brand";font-weight:700;src:local("asset:brand-bold")}   a font from the block
+    The engine resolves them as the deck opens and leaves the data out of all it writes: the saved file, prompts, thumbnails.
   URL: ?print opens the print dialog once loaded; ?presenter is the presenter window; ?view is one read-only slide, used
   for the presenter's panes and the edit view's thumbnails and layout previews.
   The README describes the presenter and edit views.
@@ -649,6 +654,51 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   const canEdit = mode === 'deck' && !document.querySelector('#stage[data-public]');  // a public copy has no edit view
   const here = location.href.split(/[?#]/)[0];
   const KEY = 'deck:' + location.pathname;
+  // Assets: the images and fonts of the deck, by name, from its <script type="application/json" data-deck="assets">
+  // The block comes after the engine, at the end of the file, so it is read once the page is parsed
+  let assets = {};
+  // the names are word characters and dashes, as var(--asset-…) needs
+  const asset = name => /^[\w-]+$/.test(name) && typeof assets[name] === 'string' && assets[name].startsWith('data:') ? assets[name] : null;
+  // an <img data-asset> gets its data as src; the src goes again in what the engine writes (see bare)
+  const useAssets = () => document.querySelectorAll('img[data-asset]').forEach(img => {
+    const data = asset(img.dataset.asset);
+    if (data && img.getAttribute('src') !== data) img.src = data;
+  });
+  function loadAssets() {
+    try { assets = JSON.parse(document.querySelector('script[data-deck="assets"]')?.textContent || '{}'); } catch { assets = {}; }
+    if (!Object.keys(assets).length) return;
+    // var(--asset-name) in CSS, from a style sheet that is not in the document, so it is never written to the file
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(':root{' + Object.keys(assets).filter(n => asset(n) && !asset(n).startsWith('data:font'))
+      .map(n => `--asset-${n}:url(${JSON.stringify(asset(n))});`).join('') + '}');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    // a font: each @font-face whose src is local("asset:name") gets that font, with the rule's family, weight and style
+    for (const s of document.styleSheets) {
+      let rules;
+      try { rules = s.cssRules; } catch { continue; }
+      for (const r of rules) {
+        const name = r instanceof CSSFontFaceRule && r.style.getPropertyValue('src').match(/local\(\s*["']?asset:([\w-]+)["']?\s*\)/)?.[1];
+        if (!name || !asset(name)) continue;
+        const d = p => r.style.getPropertyValue(p) || undefined;
+        const face = new FontFace(d('font-family').replace(/^["']|["']$/g, ''), `url("${asset(name)}")`,
+          { weight: d('font-weight'), style: d('font-style'), display: d('font-display') });
+        document.fonts.add(face);
+        face.load().catch(() => {});
+      }
+    }
+    useAssets();
+    // and so do the images the edit view adds, and the slides a thumbnail is sent
+    new MutationObserver(useAssets).observe(document.body, { childList: true, subtree: true });
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', loadAssets) : loadAssets();
+  // an element as the deck writes it: an <img data-asset> without the data the engine filled in
+  function bare(el) {
+    const c = el.cloneNode(true);
+    [c, ...c.querySelectorAll('img[data-asset]')].forEach(img => {
+      if (img.matches('img[data-asset]') && img.getAttribute('src') === asset(img.dataset.asset)) img.removeAttribute('src');
+    });
+    return c;
+  }
   const EDIT_KEY = KEY + ':edit';
   const MODE_KEY = KEY + ':mode';
   const store = {
@@ -1763,7 +1813,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   // what a suggestion records about its element: how the deck writes it, and where to find it again
   function describe(el) {
     // its HTML as written in the deck: without the slide counter and the classes the engine adds
-    const clone = el.cloneNode(true);
+    const clone = bare(el);
     clone.querySelectorAll('.counter').forEach(c => c.remove());
     [clone, ...clone.querySelectorAll('.on, .current')].forEach(c => c.classList.remove('on', 'current'));
     return { heading: headingOf(slideOf(el)), whole: slides.includes(el), path: pathOf(el),
@@ -2355,7 +2405,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   }
   // a thumbnail loaded the file as it was saved, so it is sent its slide's current HTML
   function sendThumb(n) {
-    if (ed.thumbs[n]) sendView(ed.thumbs[n].querySelector('iframe'), slides[n].outerHTML);
+    if (ed.thumbs[n]) sendView(ed.thumbs[n].querySelector('iframe'), bare(slides[n]).outerHTML);
   }
   const sendView = (f, html) => f.contentWindow.postMessage({ deck: 'view', i: 0, k: -1, html, theme }, '*');
   function textNodes(el) {
@@ -2416,7 +2466,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   // the deck as its file says it: this document without what the engine added to it, and laid out as the template is.
   // The parser moves or drops the white space around <head> and </body>. `change` alters the copy before it is written
   function serialize(change) {
-    const copy = document.documentElement.cloneNode(true);
+    const copy = bare(document.documentElement);
     change?.(copy);
     copy.querySelectorAll('#notes, #deck-controls, #edit-bar, #edit-rail, #edit-status, #edit, #edit-ask, #edit-layer, #edit-layouts, #edit-copy, #edit-css, .slide > .counter:last-child').forEach(n => n.remove());
     copy.querySelectorAll('.slide.current').forEach(s => s.classList.remove('current'));
@@ -2450,6 +2500,17 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     ed.copyBox.style.top = r.bottom + 4 + 'px';
     ed.copyBox.style.right = innerWidth - r.right + 'px';
   }
+  // Leave out of a copy the assets nothing in it names: no <img data-asset>, var(--asset-…) or local("asset:…") outside the
+  // engine and the block itself. The block keeps its layout, one asset per line
+  function unused(copy) {
+    const block = copy.querySelector('script[data-deck="assets"]');
+    if (!block) return;
+    const rest = copy.cloneNode(true);
+    rest.querySelectorAll('script[data-deck]').forEach(s => s.remove());
+    const named = new Set([...rest.outerHTML.matchAll(/(?:data-asset="|--asset-|asset:)([\w-]+)/g)].map(m => m[1]));
+    const names = Object.keys(assets), used = names.filter(n => named.has(n));
+    if (used.length < names.length) block.textContent = '\n{\n' + used.map(n => JSON.stringify(n) + ':' + JSON.stringify(assets[n])).join(',\n') + '\n}\n';
+  }
   // A copy to hand out, under a name of its own: the deck as it is now, without the speaker notes, the skipped slides,
   // the layouts and the comments between the slides. It is marked so that it opens without the edit view, and an
   // engine inlined in it loses the code of that view, most of its size. It goes to a file chosen in a dialog where
@@ -2467,6 +2528,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
         copy.querySelectorAll(THEMED).forEach(x => { if (x.dataset.theme !== theme) drop(x); });
         copy.removeAttribute('data-themes');
       }
+      unused(copy);
       const engine = copy.querySelector('script[data-deck="engine"]');
       if (engine) engine.textContent = engine.textContent.replace(/\n *\/\/ -+ the edit view[\s\S]*\/\/ -+ end of the edit view[^\n]*/, '');
     });

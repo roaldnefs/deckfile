@@ -127,7 +127,18 @@ The theme has no chart or quote styles. Draw a chart as inline SVG in a `.window
 Photos and screenshots are ordinary files next to `index.html`, referenced by a
 relative path: `<img src="photo.jpg" alt="…">`. Use `<img>`, not a CSS
 `background-image`, because backgrounds can go missing when printed to PDF.
-Never base64-encode a photo into the HTML.
+Never base64-encode a photo into a slide.
+
+For a deck that has to be one file with nothing beside it, put its images and fonts in a block at the end of the file, before `</body>`, one per line, and name them in the slides. Write the block with a script and never read it: it is large.
+
+```html
+<img data-asset="team" alt="…">                 <!-- also var(--asset-team) in CSS, and src:local("asset:team") in @font-face -->
+<script type="application/json" data-deck="assets">
+{
+"team":"data:image/jpeg;base64,…"
+}
+</script>
+```
 
 A common pattern is a photo beside text:
 

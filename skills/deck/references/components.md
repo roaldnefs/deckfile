@@ -25,6 +25,43 @@ Attributes:
 - `data-auto="600"` on a section reveals its `.build` elements by themselves, one every N ms, as soon as the slide is shown. Without a number it is 500. `→` and `←` take over.
 - `data-skip` on a section skips the slide: it stays in the file and the edit view, and is left out of the show, the slide numbers and the print.
 
+## Details
+
+```html
+<span data-detail="more">it costs less</span>   <!-- any element; a click opens the detail with that id -->
+<aside class="detail" id="more">                <!-- inside the same section; hidden until opened -->
+  <div class="kicker">Detail</div>
+  <h2>Where the saving comes from</h2>
+  <p>…</p>
+  <div class="s-notes"><p>Notes for while it is open</p></div>
+</aside>
+```
+
+The engine only shows and hides a detail; the theme gives it its shape. The default theme slides a panel over the right half of the slide and dims the rest: room for a heading and a few lines, not a second slide. A theme can add other shapes with a class, such as `<aside class="detail wide">` for a screenshot, see [theming.md](theming.md#skins).
+Use it for the answer to a question you expect. Each detail prints on a page of its own after its slide.
+`data-skip` on a detail keeps it in the file without opening it in the show or the print.
+
+## Languages
+
+```html
+<html lang="en" data-langs="en fr">                     <!-- the languages of the deck, the first shown by default -->
+<h2><span lang="en">Fast to start</span><span lang="fr">Démarrer vite</span></h2>
+<p lang="en">One line</p>
+<p lang="fr">Une ligne</p>                              <!-- one element per language, side by side -->
+<div class="lang-switch"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="fr">FR</button></div>
+```
+
+Only mark what changes: text without `lang` shows in every language. Put the switch on the title card, with its look in the deck-specific CSS:
+
+```css
+.lang-switch{display:flex;gap:8px;margin-top:56px}
+.lang-switch button{padding:10px 16px;border:1.5px solid var(--line);border-radius:2px;background:none;color:var(--muted);
+  font:500 22px/1 var(--font-mono);letter-spacing:.06em;cursor:pointer}
+.lang-switch button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+```
+
+Speaker notes take `lang` the same way. `data-fr="…"` on `<title>` gives the page title in French.
+
 ## Text
 
 ```html

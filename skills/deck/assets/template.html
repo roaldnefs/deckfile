@@ -53,6 +53,9 @@ html,body{margin:0;height:100%;overflow:hidden}
 aside.detail:not(.open){visibility:hidden;pointer-events:none}
 [data-detail][aria-expanded]{cursor:pointer}
 
+/* languages: a version of a text in another language than the one shown */
+[data-lang-off]{display:none!important}
+
 /* speaker notes: placed by the presenter and edit views */
 #notes{overflow:auto}
 #notes::before{content:"Speaker notes";display:block}
@@ -441,7 +444,31 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 10 · theme tokens -->
+<!-- 10 · languages -->
+<section class="slide">
+  <div class="kicker">01 · Write</div>
+  <h2>One file can hold several languages</h2>
+  <div class="cols">
+    <div>
+      <h3>In the show</h3>
+      <p><kbd>L</kbd> or the globe shows the next language. The notes, the presenter view and the PDF follow.</p>
+      <p>A text without a version in that language keeps the first one.</p>
+    </div>
+    <div>
+      <h3>Markup</h3>
+      <div class="term">&lt;html <span class="b">data-langs="en fr"</span>&gt;
+…
+&lt;p <span class="b">lang="en"</span>&gt;One line&lt;/p&gt;
+&lt;p <span class="b">lang="fr"</span>&gt;Une ligne&lt;/p&gt;
+&lt;p&gt;In every language&lt;/p&gt;</div>
+    </div>
+  </div>
+  <div class="s-notes">
+    <p>This deck is in English only, so L does nothing here. Elements side by side with a language each are versions of one text.</p>
+  </div>
+</section>
+
+<!-- 11 · theme tokens -->
 <section class="slide">
   <div class="kicker">01 · Write</div>
   <h2>A theme is a set of CSS tokens</h2>
@@ -468,7 +495,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 11 · section divider -->
+<!-- 12 · section divider -->
 <section class="slide dark divider">
   <div class="kicker">02</div>
   <h1>Present</h1>
@@ -477,7 +504,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 12 · presenter view -->
+<!-- 13 · presenter view -->
 <section class="slide">
   <div class="kicker">02 · Present</div>
   <h2>S opens the presenter view</h2>
@@ -500,7 +527,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
         <rect x="62" y="342" width="150" height="9" rx="2" fill="#111110"/><rect x="62" y="374" width="120" height="9" rx="2" fill="#111110"/>
         <rect x="208.5" y="476.5" width="220" height="42" rx="4" fill="none" stroke="#F2F2EF" stroke-opacity=".2"/>
         <path d="M232 488l-9 10 9 10M404 488l9 10-9 10" fill="none" stroke="#F2F2EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="318" y="502" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500" letter-spacing="1">SLIDE 12 OF 19</text>
+        <text x="318" y="502" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500" letter-spacing="1">SLIDE 13 OF 20</text>
         <text x="634" y="88" fill="#8F8F8A" font-size="11" font-weight="500" letter-spacing="1">NEXT SLIDE</text>
         <rect x="634" y="100" width="300" height="169" rx="3" fill="#F7F6F2"/>
         <path d="M652 120.5h264" stroke="#111110" stroke-opacity=".16"/>
@@ -518,7 +545,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 13 · keys -->
+<!-- 14 · keys -->
 <section class="slide">
   <div class="kicker">02 · Present</div>
   <h2>The keyboard steers the deck</h2>
@@ -535,7 +562,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 14 · print -->
+<!-- 15 · print -->
 <section class="slide">
   <div class="kicker">02 · Present</div>
   <h2>P prints the deck to PDF</h2>
@@ -550,7 +577,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 15 · section divider -->
+<!-- 16 · section divider -->
 <section class="slide dark divider">
   <div class="kicker">03</div>
   <h1>Change</h1>
@@ -559,7 +586,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 16 · edit view -->
+<!-- 17 · edit view -->
 <section class="slide">
   <div class="kicker">03 · Change</div>
   <h2>E opens the edit view</h2>
@@ -608,7 +635,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
         <rect x="744" y="530" width="108" height="26" rx="3" fill="#111110"/><text x="798" y="548" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Copy prompt</text>
         <path transform="translate(884 535)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="906" y="548" fill="#111110" font-size="13">Clear</text>
         <rect y="570" width="960" height="30" fill="#EFEFEC"/><path d="M0 570.5h960" stroke="#D6D6D2"/>
-        <text x="18" y="590" fill="#6B6B66" font-size="12">Slide 8 of 19</text>
+        <text x="18" y="590" fill="#6B6B66" font-size="12">Slide 8 of 20</text>
         <path transform="translate(878 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM6 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
         <path transform="translate(904 577)" d="M3.5 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
         <path transform="translate(930 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
@@ -620,7 +647,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 17 · the prompt it writes -->
+<!-- 18 · the prompt it writes -->
 <section class="slide">
   <div class="kicker">03 · Change</div>
   <h2>Copy prompt collects every suggestion</h2>
@@ -637,7 +664,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   </div>
 </section>
 
-<!-- 18 · updating -->
+<!-- 19 · updating -->
 <section class="slide">
   <div class="kicker">03 · Change</div>
   <h2>Updating replaces only the engine</h2>
@@ -652,7 +679,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   </div>
 </section>
 
-<!-- 19 · closing -->
+<!-- 20 · closing -->
 <section class="slide dark closing">
   <div class="kicker">Start</div>
   <h1>Start from template.html</h1>
@@ -692,6 +719,11 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     data-detail="id" on any element     a click opens <aside class="detail" id="id"> of the same slide; Esc, ← or a click
                                         outside closes it, → closes it and goes on. Print gives each detail a page after its slide
     data-public on the stage           a public copy made in the edit view, to hand out: it has no edit view
+  Languages: data-langs="en fr" on <html> lists the languages of the deck, the first one shown unless another was chosen.
+    lang="fr" on any element in a slide or in the notes   shown only in French; elements side by side, one per language,
+                                        are versions of the same text. Text without lang shows in every language.
+    data-set-lang="fr" on a button      a click shows the deck in French; L switches language too
+    data-fr="…" on <title>              the title of the page in French
   The engine sets .current on the slide shown, .on on each build revealed and .open on the detail shown, and adds a
   <span class="counter"> to every slide and a <button class="detail-close"> to every detail.
   URL: ?print opens the print dialog once loaded; ?presenter is the presenter window; ?view is one read-only slide, used
@@ -699,6 +731,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   The README describes the presenter and edit views.
 */
 (() => {
+  const local0 = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const slides = [...document.querySelectorAll('.slide')];
   // made here, placed by the presenter and edit views
   const notes = Object.assign(document.body.appendChild(document.createElement('div')), { id: 'notes', hidden: true });
@@ -709,6 +742,10 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   const canEdit = mode === 'deck' && !document.querySelector('#stage[data-public]');  // a public copy has no edit view
   const here = location.href.split(/[?#]/)[0];
   const KEY = 'deck:' + location.pathname;
+  // the languages of the deck, and the one shown: from ?lang=, or as chosen last in this browser, or else the first
+  const root = document.documentElement, langs = (root.dataset.langs || '').split(/\s+/).filter(Boolean);
+  const LANG_KEY = KEY + ':lang', ownLang = root.getAttribute('lang'), titleEl = document.querySelector('title'), ownTitle = titleEl?.textContent;
+  let cur = [params.get('lang'), local0(LANG_KEY), langs[0]].find(l => langs.includes(l));
   const EDIT_KEY = KEY + ':edit';
   const MODE_KEY = KEY + ':mode';
   const store = {
@@ -720,7 +757,22 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     set: (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const builds = s => [...s.querySelectorAll('.build')].filter(b => !b.closest('aside.detail'));  // a detail shows with all of its own
+  // a slide's builds, one per step: the versions of a text in other languages reveal with it, as one step (see versionsAround);
+  // a detail shows with all of its own
+  const steps = s => {
+    const all = [...s.querySelectorAll('.build')].filter(b => !b.closest('aside.detail')), done = new Set(), out = [];
+    for (const b of all) {
+      if (done.has(b)) continue;
+      const step = versioned(b) ? versionsAround(b).filter(x => x.classList.contains('build')) : [b];
+      step.forEach(x => done.add(x));
+      out.push(step);
+    }
+    return out;
+  };
+  // a step is on when its first element is; turning one on or off turns all its versions
+  const stepOn = st => st[0].classList.contains('on');
+  const setStep = (st, on) => st.forEach(x => x.classList.toggle('on', on));
+  const builds = s => steps(s);
   const skips = s => s?.dataset.skip !== undefined;
   const shown = () => slides.filter(s => !skips(s));
   let i = Math.min(+store.get() || 0, slides.length - 1);
@@ -745,6 +797,65 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     : [...owner.querySelectorAll('.s-notes')].find(n => !n.closest('aside.detail'));
   const openDetail = () => det < 0 ? null : details(slides[i])[det];
 
+  // Languages. An element with a language of the deck is one version of a text; the versions of one text are the elements
+  // side by side, with only white space or comments between them, that each have a language of the deck. Each shows only in
+  // its language. A text without a version in the language shown shows in the first language, or else in the one it has,
+  // marked data-lang-missing for the edit view, so that the show has no holes. Slides themselves are not switched
+  const versioned = el => langs.length > 1 && el?.nodeType === Node.ELEMENT_NODE && langs.includes(el.getAttribute('lang')) && !el.matches('.slide, #stage');
+  const langOf = el => el.getAttribute('lang');
+  const blank = n => n && (n.nodeType === Node.COMMENT_NODE || (n.nodeType === Node.TEXT_NODE && !n.data.trim()));
+  // A run of such elements splits where a language comes back: en fr en is one text in two languages, then one in English
+  function versionsAround(el) {
+    const near = (n, step) => { do n = step < 0 ? n.previousSibling : n.nextSibling; while (blank(n)); return n; };
+    let first = el;
+    for (let n = near(first, -1); versioned(n); n = near(n, -1)) first = n;
+    const groups = [[first]];
+    for (let n = near(first, 1); versioned(n); n = near(n, 1)) {
+      if (groups.at(-1).some(x => langOf(x) === langOf(n))) groups.push([]);
+      groups.at(-1).push(n);
+    }
+    return groups.find(g => g.includes(el));
+  }
+  function markLang(within) {
+    within.querySelectorAll('[data-lang-off], [data-lang-missing]').forEach(x => { x.removeAttribute('data-lang-off'); x.removeAttribute('data-lang-missing'); });
+    if (langs.length < 2) return;
+    const seen = new Set();
+    within.querySelectorAll('[lang]').forEach(el => {
+      if (seen.has(el) || !versioned(el)) return;
+      const run = versionsAround(el), has = l => run.some(x => langOf(x) === l);
+      const showing = has(cur) ? cur : has(langs[0]) ? langs[0] : langOf(run[0]);
+      run.forEach(x => {
+        seen.add(x);
+        if (langOf(x) !== showing) x.setAttribute('data-lang-off', '');
+        else if (showing !== cur) x.setAttribute('data-lang-missing', '');
+      });
+    });
+  }
+  // the page in the language shown: its versions, its title, its lang, and the buttons that choose it
+  function drawLang() {
+    if (langs.length < 2) return;
+    root.lang = cur;
+    const title = titleEl?.dataset[cur] ?? ownTitle;
+    if (titleEl) document.title = (root.classList.contains('presenter') ? 'Presenter: ' : '') + title;
+    markLang(document.body);
+    document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setLang === cur));
+  }
+  // show the deck in language l; the deck window remembers it, and the presenter view and the thumbnails follow
+  function setLang(l) {
+    if (!langs.includes(l) || l === cur) return;
+    cur = l;
+    if (mode === 'deck') local.set(LANG_KEY, l);
+    drawLang();
+    drawNotes();
+    if (editing) {
+      drawEdit();
+      slides.forEach((s, n) => sendThumb(n));
+    }
+    sync();
+  }
+  const nextLang = () => langs[(langs.indexOf(cur) + 1) % langs.length];
+  drawLang();
+
   // the slide number, in a <span class="counter"> the engine appends to every slide; skipped slides have none and are not counted
   function renumber() {
     const all = shown();
@@ -760,6 +871,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     const shown = openDetail(), own = notesOf(shown || slides[i]);
     notes.innerHTML = own?.innerHTML || (!editing && shown && notesOf(slides[i])?.innerHTML) ||
       `<em>No notes for this ${shown ? 'detail' : 'slide'}.</em>`;
+    markLang(notes);
   }
   // What the engine adds to an element that opens a detail: whether it is open, and for one that is no link or button, what
   // it takes to reach it with Tab. With null, all of it goes, as it does from the saved file
@@ -815,7 +927,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     det = k;
     slides.forEach((s, x) => s.classList.toggle('current', x === i));
     drawDetails();
-    builds(slides[i]).forEach(b => b.classList.toggle('on', built));
+    builds(slides[i]).forEach(st => setStep(st, built));
     if (mode === 'deck') store.set(i);
     drawNotes();
     if (mode === 'deck' && !built && slides[i].dataset.auto !== undefined) autoBuild(+slides[i].dataset.auto || 500);
@@ -824,9 +936,9 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   }
   function autoBuild(delay) {
     const step = () => {
-      const b = builds(slides[i]).find(x => !x.classList.contains('on'));
+      const b = builds(slides[i]).find(st => !stepOn(st));
       if (!b) return;
-      b.classList.add('on');
+      setStep(b, true);
       sync();
       autoTimer = setTimeout(step, delay);
     };
@@ -849,27 +961,27 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
       drawDetails();
       drawNotes();
     }
-    const b = builds(slides[i]).find(x => !x.classList.contains('on'));
-    b ? b.classList.add('on') : show(seek(i + 1, 1));
+    const b = builds(slides[i]).find(st => !stepOn(st));
+    b ? setStep(b, true) : show(seek(i + 1, 1));
     sync();
   }
   function prev() {
     clearTimeout(autoTimer);
     if (det >= 0) return setDetail(-1);
-    const on = builds(slides[i]).filter(x => x.classList.contains('on'));
-    on.length ? on.pop().classList.remove('on') : show(seek(i - 1, -1), true);
+    const on = builds(slides[i]).filter(stepOn);
+    on.length ? setStep(on.pop(), false) : show(seek(i - 1, -1), true);
     sync();
   }
   // show slide n with its first k builds on, or all of them when k < 0, and its d-th detail open (presenter and view windows)
   function apply(n, k, d = -1) {
     show(n, k < 0, d);
-    builds(slides[i]).slice(0, Math.max(k, 0)).forEach(b => b.classList.add('on'));
+    builds(slides[i]).slice(0, Math.max(k, 0)).forEach(st => setStep(st, true));
   }
   // deck: tell an open presenter window where we are, slide i with k builds on and detail d open
   function sync() {
     if (mode !== 'deck' || !presenterWin || presenterWin.closed) return;
-    const k = builds(slides[i]).filter(b => b.classList.contains('on')).length;
-    presenterWin.postMessage({ deck: 'state', i, k, d: det }, '*');
+    const k = builds(slides[i]).filter(stepOn).length;
+    presenterWin.postMessage({ deck: 'state', i, k, d: det, lang: cur }, '*');
   }
   // presenter: mirror the deck's state into the current and next panes, notes and labels
   function render(n, k, d = -1) {
@@ -881,9 +993,9 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     // otherwise the next slide as it first appears (data-auto slides fully built, since that is where they end up)
     const nextBuild = left > 0 && slides[i].dataset.auto === undefined;
     const after = seek(i + 1, 1), all = shown();
-    pv.cur.contentWindow.postMessage({ deck: 'view', i, k, d }, '*');
-    pv.next.contentWindow.postMessage(nextBuild ? { deck: 'view', i, k: k + 1 }
-      : { deck: 'view', i: after, k: slides[after].dataset.auto !== undefined ? -1 : 0 }, '*');
+    pv.cur.contentWindow.postMessage({ deck: 'view', i, k, d, lang: cur }, '*');
+    pv.next.contentWindow.postMessage(nextBuild ? { deck: 'view', i, k: k + 1, lang: cur }
+      : { deck: 'view', i: after, k: slides[after].dataset.auto !== undefined ? -1 : 0, lang: cur }, '*');
     pv.label.textContent = nextBuild ? 'Next build' : 'Next slide';
     pv.end.hidden = nextBuild || after !== i;
     pv.count.textContent = skips(slides[i]) ? 'Skipped slide' : `Slide ${all.indexOf(slides[i]) + 1} of ${all.length}`;
@@ -906,7 +1018,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     help: 'M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM6.2 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-1 .8-1 1.4M8 11.6v.1',
     bubble: 'M3 2.5h10A1.5 1.5 0 0 1 14.5 4v6a1.5 1.5 0 0 1-1.5 1.5H8L4.5 14v-2.5H3A1.5 1.5 0 0 1 1.5 10V4A1.5 1.5 0 0 1 3 2.5z',
     save: 'M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11', down: 'M8 3v10M3.5 8.5 8 13l4.5-4.5', check: 'M3 8.5 6.5 12 13 4.5',
-    plus: 'M8 3v10M3 8h10', detail: 'M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.5 3v10M10.5 6h2M10.5 8.5h2', saveAs: 'M6.5 3v7M3.5 7l3 3 3-3M2.5 13.5h11M12.5 2v4M10.5 4h4', chevron: 'M4.5 6.5 8 10l3.5-3.5', skip: 'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 2.5l10 11'
+    plus: 'M8 3v10M3 8h10', lang: 'M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM1.5 8h13M8 1.5c-1.9 1.8-2.8 4-2.8 6.5s.9 4.7 2.8 6.5c1.9-1.8 2.8-4 2.8-6.5S9.9 3.3 8 1.5z', detail: 'M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.5 3v10M10.5 6h2M10.5 8.5h2', saveAs: 'M6.5 3v7M3.5 7l3 3 3-3M2.5 13.5h11M12.5 2v4M10.5 4h4', chevron: 'M4.5 6.5 8 10l3.5-3.5', skip: 'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 2.5l10 11'
   };
   const icon = (name, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" ` +
     `stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
@@ -930,7 +1042,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     tick();
   }
 
-  const NAV = ['ArrowRight', ' ', 'PageDown', 'ArrowLeft', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'];
+  const NAV = ['ArrowRight', ' ', 'PageDown', 'ArrowLeft', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape', 'l', 'L'];
   function act(key) {
     // the presenter window steers the deck window, which answers with its new state
     if (mode === 'presenter' && NAV.includes(key)) {
@@ -953,6 +1065,10 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
         document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         break;
       case 'p': case 'P': print(); break;
+      case 'l': case 'L':
+        if (langs.length < 2) return false;
+        setLang(nextLang());
+        break;
       case 's': case 'S':
         if (mode === 'deck') presenterWin = open(here + '?presenter', 'deck-presenter', 'popup,width=1280,height=800');
         break;
@@ -1006,7 +1122,12 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
       pv.seen = Date.now();
       pv.link.hidden = true;
       // the heartbeat repeats the state every 2 s; only redraw when it changed
-      if (!pv.last || pv.last[0] !== m.i || pv.last[1] !== m.k || pv.last[2] !== (m.d ?? -1)) render(m.i, m.k, m.d ?? -1);
+      const langWas = cur;
+      if (m.lang && langs.includes(m.lang) && m.lang !== cur) {
+        cur = m.lang;
+        drawLang();
+      }
+      if (!pv.last || pv.last[0] !== m.i || pv.last[1] !== m.k || pv.last[2] !== (m.d ?? -1) || langWas !== cur) render(m.i, m.k, m.d ?? -1);
     } else if (mode === 'view' && m.deck === 'view' && e.source === parent) {
       // the edit view sends a thumbnail the current HTML of its slide; only accepted from this deck's own origin
       if (m.html !== undefined && e.origin === self.origin) {
@@ -1016,6 +1137,8 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
         slides[m.i].replaceWith(slide);
         slides[m.i] = slide;
       }
+      if (m.lang && langs.includes(m.lang)) cur = m.lang;
+      drawLang();
       apply(m.i, m.k, m.d ?? -1);
     }
   });
@@ -1027,6 +1150,8 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   let swiped = false, tx = 0, ty = 0;
   stage.addEventListener('click', e => {
     if (swiped || editing) return;
+    const chooser = e.target.closest('[data-set-lang]');
+    if (chooser) return setLang(chooser.dataset.setLang);
     const opener = e.target.closest('[data-detail]'), k = opener ? details(slides[i]).findIndex(x => x.id === opener.dataset.detail && !skips(x)) : -1;
     if (k >= 0) return setDetail(k);
     if (det >= 0) {
@@ -1054,11 +1179,12 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
       `<button type="button" class="${cls}" tabindex="-1" aria-label="${label}" title="${title}">${icon(name)}</button>`;
     const KEYS = [['→ Space PgDn', 'Next'], ['← PgUp', 'Previous'], ['↓ ↑', 'Whole slide forward / back'], ['Home End', 'First / last slide'],
       ['F', 'Fullscreen'], ['P', 'Print to PDF'],
-      ['S', 'Presenter view'], ...canEdit ? [['E', 'Edit view']] : [], ['Esc', 'Close']];
+      ['S', 'Presenter view'], ...canEdit ? [['E', 'Edit view']] : [], ...langs.length > 1 ? [['L', 'Language']] : [], ['Esc', 'Close']];
     box.innerHTML = '<div id="deck-help" hidden>' + KEYS.map(([keys, what]) =>
       `<div class="c-keys">${keys.split(' ').map(k => `<span>${k}</span>`).join('')}</div><div>${what}</div>`).join('') + '</div>' +
       button('c-back', 'Back', 'Back (←)', 'back') + button('c-present', 'Presenter view', 'Presenter view (S)', 'display') +
-      (canEdit ? button('c-edit', 'Edit view', 'Edit view (E)', 'pencil') : '') + button('c-help', 'Keyboard shortcuts', 'Keyboard shortcuts', 'help') +
+      (canEdit ? button('c-edit', 'Edit view', 'Edit view (E)', 'pencil') : '') +
+      (langs.length > 1 ? button('c-lang', 'Language', 'Language (L)', 'lang') : '') + button('c-help', 'Keyboard shortcuts', 'Keyboard shortcuts', 'help') +
       button('c-fwd', 'Forward', 'Forward (→)', 'forward');
     const help = box.firstChild, helpButton = box.querySelector('.c-help');
     // the shortcuts stay up, with the buttons, until dismissed
@@ -1074,6 +1200,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     box.querySelector('.c-edit')?.addEventListener('click', () => { showHelp(false); act('e'); });
     box.querySelector('.c-fwd').addEventListener('click', () => act('ArrowRight'));
     box.querySelector('.c-present').addEventListener('click', () => { showHelp(false); act('s'); });
+    box.querySelector('.c-lang')?.addEventListener('click', () => act('l'));
     // a click elsewhere only dismisses them: seen first, so the slide does not advance as well
     addEventListener('click', e => {
       if (help.hidden || box.contains(e.target)) return;
@@ -1312,6 +1439,10 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
         html.editing #stage{left:var(--edit-x);top:var(--edit-y);box-shadow:0 0 0 calc(1px / var(--scale)) rgba(0,0,0,.16)}
         /* nothing moves here: outlines are measured from what is on the slide */
         html.editing :is(.build,aside.detail){transition:none}
+        /* a text shown in another language, for want of one in the language shown */
+        html.editing #stage [data-lang-missing]{opacity:.45;outline:calc(1.5px / var(--scale)) dashed #FF9500;outline-offset:calc(3px / var(--scale))}
+        .e-missing{margin-left:12px;color:#C93400}
+        #edit-bar .e-lang{margin-left:4px;font-variant-numeric:tabular-nums}
         html.editing .slide,html.editing .slide *{animation:none!important}
         html.editing #edit-layer{display:block;position:absolute;inset:0;z-index:2147483647;cursor:default;touch-action:none}
         /* marks sit in the scaled slide; dividing by --scale keeps their lines and numbers one size on screen.
@@ -1488,6 +1619,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
       '<div class="e-slide-tools"><span class="e-tools-label">Slide</span>' + tool('e-do-add', 'New slide', 'plus') +
       tool('e-do-copy-slide', 'Duplicate slide', 'copy') + tool('e-do-skip-slide', 'Skip slide', 'skip') +
       tool('e-do-drop-slide', 'Delete slide', 'trash') + '</div>' +
+      (langs.length > 1 ? labelled('e-lang', '', 'lang', 'The language shown and edited; a click shows the next one (L)') : '') +
       '<div class="e-mode">' + labelled('e-mode-edit', 'Edit', 'pencil', 'A click on the slide selects, a double-click types') +
       labelled('e-mode-suggest', 'Suggest', 'bubble', 'A click on the slide suggests a change') + '</div>' +
       tool('e-do-undo', 'Undo', 'reset') +
@@ -1498,7 +1630,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     rail.id = 'edit-rail';
     const status = document.createElement('div');
     status.id = 'edit-status';
-    status.innerHTML = `<span class="e-where"></span><span class="e-skipped" hidden>${icon('skip', 12)}Skipped: not in the show</span><div class="e-status-buttons">` +
+    status.innerHTML = `<span class="e-where"></span><span class="e-missing" hidden></span><span class="e-skipped" hidden>${icon('skip', 12)}Skipped: not in the show</span><div class="e-status-buttons">` +
       `<button type="button" class="e-toggle-rail" aria-label="Thumbnails" aria-pressed="true" title="Show or hide the thumbnails">${icon('paneLeft')}</button>` +
       `<button type="button" class="e-notes" aria-label="Notes" title="Show or hide the notes">${icon('notes')}</button>` +
       `<button type="button" class="e-toggle-pane" aria-label="Side pane" aria-pressed="true" title="Show or hide the unsaved edits or suggestions">${icon('paneRight')}</button></div>`;
@@ -1526,7 +1658,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     const layouts = deckLayouts(), menu = layoutMenu(layouts);
     const $ = s => panel.querySelector(s);
     ed = { layer, menu, copyBox, marks: layer.firstChild, draft: layer.children[1], hover: layer.lastChild, list: $('.e-list'), empty: $('.e-empty'), copy: $('.e-copy'),
-      clear: $('.e-clear'), undoSuggestions: $('.e-undo'), rail, thumbs: [], dragged: null, where: status.firstChild, skipped: status.children[1], ask, ta: ask.querySelector('textarea'), path: ask.firstChild,
+      clear: $('.e-clear'), undoSuggestions: $('.e-undo'), rail, thumbs: [], dragged: null, where: status.firstChild, missing: status.children[1], skipped: status.children[2], ask, ta: ask.querySelector('textarea'), path: ask.firstChild,
       send: ask.querySelector('.e-ask-send'), open: null, chain: [], level: 0, saved: [], undoTimer: null, key: 'deck:edit:' + location.pathname, items: [],
       outline: layer.children[2], tools: bar.querySelector('.e-tools'), modes: bar.querySelectorAll('.e-mode button'), undo: bar.querySelector('.e-do-undo'),
       save: bar.querySelector('.e-save'), sel: null, typing: null, seq: 0, done: [], unsaved: [], file: null, notesWere: '', slideLabels: [], add: bar.querySelector('.e-do-add'), skip: bar.querySelector('.e-do-skip-slide'), dropSlide: bar.querySelector('.e-do-drop-slide'),
@@ -1587,6 +1719,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
       '.e-present': () => act('s')
     };
     for (const [selector, fn] of Object.entries(clicks)) bar.querySelector(selector).addEventListener('click', fn);
+    bar.querySelector('.e-lang')?.addEventListener('click', () => { settle(); setLang(nextLang()); });
     ed.undo.disabled = true;
     status.querySelector('.e-notes').addEventListener('click', () => act('n'));
     // a side pane folds away, and the slide takes its room; for this visit only
@@ -1866,7 +1999,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   const scope = () => openDetail() || slides[i];
   // the deepest element of what is edited at a point of the window, or nothing on its background; a drawing counts as one
   function pick(x, y) {
-    const within = scope(), el = document.elementsFromPoint(x, y).find(e => within.contains(e) && !e.closest(OFF_SLIDE));
+    const within = scope(), el = document.elementsFromPoint(x, y).find(e => within.contains(e) && !e.closest(OFF_SLIDE) && !e.closest('[data-lang-off]'));
     return el === within ? null : el?.closest('svg') || el;
   }
   // text as written in the deck, not as styled: its text nodes joined by spaces, without the notes and the slide counter
@@ -1887,9 +2020,13 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   }
   const slideOf = el => slides.find(x => x.contains(el));
   const ownClasses = el => [...el.classList].filter(c => c !== 'on' && c !== 'current');
+  // the heading of a slide, in the language shown: without the versions of other languages
   function headingOf(slide) {
-    const h = slide.querySelector('h1, h2, h3, blockquote');
-    return h ? clip(textOf(h), 60) : '';
+    const h = slide?.querySelector('h1, h2, h3, blockquote');
+    if (!h) return '';
+    const c = h.cloneNode(true);
+    c.querySelectorAll('[data-lang-off]').forEach(x => x.remove());
+    return clip(textOf(c), 60);
   }
   // what a suggestion records about its element: how the deck writes it, and where to find it again
   function describe(el) {
@@ -2140,6 +2277,15 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     ed.hover.hidden = true;
     const all = details(slides[i]);
     ed.where.textContent = `Slide ${i + 1} of ${slides.length}` + (det >= 0 ? `, detail ${det + 1} of ${all.length}` : '');
+    // the texts of the deck that have no version in the language shown, said in the status bar and dimmed on the slide
+    const missing = new Set([...stage.querySelectorAll('[data-lang-missing]')].map(x => versionsAround(x)[0])).size;
+    ed.missing.hidden = !missing;
+    ed.missing.textContent = `${missing} text${missing > 1 ? 's' : ''} without ${cur?.toUpperCase()}`;
+    const langButton = document.querySelector('#edit-bar .e-lang');
+    if (langButton) {
+      langButton.lastChild.textContent = cur.toUpperCase();
+      langButton.setAttribute('aria-label', `Language: ${cur.toUpperCase()}, show ${nextLang().toUpperCase()}`);
+    }
     ed.thumbs.forEach((t, n) => {
       t.classList.toggle('e-cur', n === i && det < 0);
       t.classList.toggle('e-skip', skips(slides[n]));
@@ -2194,9 +2340,12 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     const parts = decodeURIComponent(location.pathname).split('/');
     const last = parts.pop() || 'index.html';
     const file = last === 'index.html' ? [parts.filter(Boolean).pop(), last].filter(Boolean).join('/') : last;
+    // a deck with languages: the agent is told once to make each change in every language, as a suggestion is made in one
+    const many = langs.length > 1 ? `The deck is in ${langs.map(l => l.toUpperCase()).join(' and ')} (lang attributes): ` +
+      'make each change in every language, unless the suggestion says otherwise. ' : '';
     return `Improve the deck \`${file}\` with the suggestions below. Slides are the \`<section class="slide">\` elements, ` +
       'numbered from 1 in document order. Positions are in the 1920×1080 slide frame, origin top left. ' +
-      'Each Element is a CSS selector for it in the deck as it was when suggested. ' +
+      'Each Element is a CSS selector for it in the deck as it was when suggested. ' + many +
       "Keep to the deck's existing conventions.\n\n" +
       ed.items.filter(s => s.note.trim()).map((s, n) =>
         `## ${n + 1}. Slide ${s.slide + 1}${s.heading ? ': ' + s.heading : ''}\n\n` +
@@ -2224,11 +2373,17 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     return el?.closest('svg, .term, pre') || el;
   }
   // the block around a point, if it holds nothing but text and inline elements; a slide's layout elements do not qualify
+  // In a deck with languages, the version shown of a text is typed in on its own, inline or not: the block around it would
+  // hold the other versions too, which would go when its text is typed over
   function textTarget(x, y) {
     let el = pickWhole(x, y);
     if (!el || el.matches('svg, .term, pre')) return null;
-    while (getComputedStyle(el).display === 'inline') el = el.parentElement;
-    return el !== scope() && el.textContent.trim() && [...el.children].every(c => getComputedStyle(c).display.startsWith('inline')) ? el : null;
+    const version = el.closest('[lang]');
+    if (versioned(version) && scope().contains(version) && !version.hasAttribute('data-lang-off')) el = version;
+    else while (getComputedStyle(el).display === 'inline') el = el.parentElement;
+    const shown = c => !c.hasAttribute('data-lang-off');
+    return el !== scope() && el.textContent.trim() && [...el.children].filter(shown).every(c => getComputedStyle(c).display.startsWith('inline'))
+      && ![...el.children].some(c => !shown(c)) ? el : null;
   }
   // the element next to this one, passing over the engine's counter and the notes
   function neighbour(el, step) {
@@ -2243,8 +2398,9 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     if (!el) return;
     outline(ed.outline, frame(el));
     ed.tools.querySelector('.e-do-parent').disabled = el.parentElement === scope();
-    ed.tools.querySelector('.e-do-earlier').disabled = !neighbour(el, -1);
-    ed.tools.querySelector('.e-do-later').disabled = !neighbour(el, 1);
+    const run = versioned(el) ? versionsAround(el) : [el];
+    ed.tools.querySelector('.e-do-earlier').disabled = !neighbour(run[0], -1);
+    ed.tools.querySelector('.e-do-later').disabled = !neighbour(run.at(-1), 1);
   }
   const isSpace = n => n?.nodeType === Node.TEXT_NODE && !n.data.trim();
   // A copy of an element in which every node has the id of its original, so that an edit recorded against the copy can be
@@ -2331,6 +2487,36 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     if (onIt) show(slides.indexOf(slide), true, Math.min(k, details(slide).length - 1));
     else showSlide(slides[i], open ? idOf(open) : 0);
   }
+  // Delete, duplicate or move every version of a text together, or move an element past every version of one. A copy comes
+  // after the last version, its versions in the same order; a move goes past the versions of the text next to it, or past
+  // one element
+  function performAll(root, el, op) {
+    const run = versioned(el) ? versionsAround(el) : [el], first = run[0], last = run.at(-1);
+    if (op.kind === 'delete') {
+      run.forEach(drop);
+      return true;
+    }
+    if (op.kind === 'duplicate') {
+      const lead = isSpace(first.previousSibling) ? first.previousSibling.data : '\n';
+      const made = twin(op.made), copies = run.map(x => x === el ? made : twin(copyOf(x)));
+      last.after(...copies.flatMap(c => [lead, c]));
+      return true;
+    }
+    // a move swaps the text with what is next to it: the versions of the text there, or one element
+    const near = op.step < 0 ? neighbour(first, -1) : neighbour(last, 1);
+    if (!near) return false;
+    const other = versioned(near) ? versionsAround(near) : [near];
+    const [a, b] = op.step < 0 ? [other, run] : [run, other];
+    // the nodes of b, from its first to its last element with what is between them, go in front of a
+    const span = [];
+    for (let n = b[0]; n; n = n.nextSibling) { span.push(n); if (n === b.at(-1)) break; }
+    const gap = isSpace(b[0].previousSibling) ? b[0].previousSibling.cloneNode() : document.createTextNode('\n');
+    a[0].before(...span, gap);
+    // the white space that was before b goes with it
+    const left = a.at(-1).nextSibling;
+    if (isSpace(left) && isSpace(left.nextSibling)) left.remove();
+    return true;
+  }
   // apply an edit to a slide or to a copy of one; false, with nothing changed, if its element is gone
   function perform(root, op) {
     if (op.kind === 'notes') {
@@ -2344,7 +2530,9 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
       target?.toggleAttribute('data-skip', op.on);
       return !!target;
     }
-    const el = findById(root, op.id), other = el && op.kind === 'move' && neighbour(el, op.step);
+    const el = findById(root, op.id);
+    const other = el && op.kind === 'move' && neighbour(el, op.step);
+    if (el && ['delete', 'duplicate', 'move'].includes(op.kind) && (versioned(el) || versioned(other))) return performAll(root, el, op);
     if (!el || (op.kind === 'move' && !other)) return false;
     if (op.kind === 'move') swapNodes(el, other);
     if (op.kind === 'delete') {
@@ -2365,7 +2553,8 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     if (op.kind === 'duplicate') el.after(...(isSpace(el.previousSibling) ? [el.previousSibling.cloneNode()] : []), twin(op.made));
     return true;
   }
-  // change the selected element; a copy is what is selected next
+  // Change the selected element; a copy is what is selected next. A text in several languages is changed as a whole:
+  // deleting, duplicating or moving one version does the same to the others, so the languages keep in step
   function alter(what, op) {
     const el = ed.sel, slide = slideOf(el), before = twin(slide), detail = nameOf(el);
     op.id = elementIds.get(el);
@@ -2487,6 +2676,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   // after a change the view stays where it was, the open detail included, unless told where to go
   function afterChange(showing = slides[i], id = openDetail() ? idOf(openDetail()) : 0) {
     const sel = ed.sel;
+    markLang(stage);  // a slide put back or added carries the marks of the language it was copied in
     relocate();
     saveSuggestions();
     showSlide(showing, id);
@@ -2576,7 +2766,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     // one still loading gets the slide when it has loaded
     [...subs.children].forEach((sub, k) => { if (sub.loaded) sendView(sub.querySelector('iframe'), slides[n].outerHTML, k); });
   }
-  const sendView = (f, html, d = -1) => f.contentWindow.postMessage({ deck: 'view', i: 0, k: -1, d, html }, '*');
+  const sendView = (f, html, d = -1) => f.contentWindow.postMessage({ deck: 'view', i: 0, k: -1, d, html, lang: cur }, '*');
   function textNodes(el) {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t = [];
     while (w.nextNode()) t.push(w.currentNode);
@@ -2641,6 +2831,13 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     copy.querySelectorAll('.slide.current').forEach(s => s.classList.remove('current'));
     copy.querySelectorAll('aside.detail.open').forEach(x => x.classList.remove('open'));
     copy.querySelectorAll('[data-detail]').forEach(o => markOpener(o));
+    copy.querySelectorAll('[data-lang-off], [data-lang-missing]').forEach(x => { x.removeAttribute('data-lang-off'); x.removeAttribute('data-lang-missing'); });
+    copy.querySelectorAll('[data-set-lang][aria-pressed]').forEach(b => b.removeAttribute('aria-pressed'));
+    if (langs.length > 1) {
+      ownLang === null ? copy.removeAttribute('lang') : copy.setAttribute('lang', ownLang);
+      const t = copy.querySelector('title');
+      if (t) t.textContent = ownTitle;
+    }
     copy.querySelectorAll('.build.on').forEach(b => b.classList.remove('on'));
     copy.classList.remove('editing');
     ['--scale', '--edit-rail', '--edit-pane', '--edit-x', '--edit-y'].forEach(p => copy.style.removeProperty(p));

@@ -41,6 +41,27 @@ The engine only shows and hides a detail; the theme gives it its shape. The defa
 Use it for the answer to a question you expect. Each detail prints on a page of its own after its slide.
 `data-skip` on a detail keeps it in the file without opening it in the show or the print.
 
+## Languages
+
+```html
+<html lang="en" data-langs="en fr">                     <!-- the languages of the deck, the first shown by default -->
+<h2><span lang="en">Fast to start</span><span lang="fr">Démarrer vite</span></h2>
+<p lang="en">One line</p>
+<p lang="fr">Une ligne</p>                              <!-- one element per language, side by side -->
+<div class="lang-switch"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="fr">FR</button></div>
+```
+
+Only mark what changes: text without `lang` shows in every language. Put the switch on the title card, with its look in the deck-specific CSS:
+
+```css
+.lang-switch{display:flex;gap:8px;margin-top:56px}
+.lang-switch button{padding:10px 16px;border:1.5px solid var(--line);border-radius:2px;background:none;color:var(--muted);
+  font:500 22px/1 var(--font-mono);letter-spacing:.06em;cursor:pointer}
+.lang-switch button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+```
+
+Speaker notes take `lang` the same way. `data-fr="…"` on `<title>` gives the page title in French.
+
 ## Text
 
 ```html

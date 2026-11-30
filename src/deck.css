@@ -19,6 +19,9 @@ html,body{margin:0;height:100%;overflow:hidden}
 aside.detail:not(.open){visibility:hidden;pointer-events:none}
 [data-detail][aria-expanded]{cursor:pointer}
 
+/* languages: a version of a text in another language than the one shown */
+[data-lang-off]{display:none!important}
+
 /* speaker notes: placed by the presenter and edit views */
 #notes{overflow:auto}
 #notes::before{content:"Speaker notes";display:block}

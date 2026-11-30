@@ -156,6 +156,7 @@ The engine needs very little markup:
 | `class="build"` on any element | revealed one at a time with `→` |
 | `data-auto="600"` on a section | its builds reveal by themselves, one every 600 ms (500 without a number), as soon as the slide shows; `→` and `←` take over |
 | `data-skip` on a section | the slide is skipped: left out of the show, the slide numbers and the print, and still there in the edit view |
+| `data-themes="light dark"` and `data-theme="light"` on `<html>`, `data-theme="dark"` on any element | one deck, two themes; the edit view chooses the one it has, see [Themes](#themes) |
 | `<div class="s-notes">` inside a slide | speaker notes, for the presenter and edit views |
 | `data-public` on the stage | set by **Save public copy…** on the copy it makes: the deck opens without the edit view |
 
@@ -170,9 +171,61 @@ Everything else, such as title cards, dividers, dark slides, stat rows, code
 panels and windows, comes from the theme. Its components are listed in
 [`skills/deck/references/components.md`](skills/deck/references/components.md).
 
+### Themes
+
+One file can hold the deck in several themes, such as two brands that share
+their layouts. List them on `<html>` with the deck's own, and give what belongs
+to one theme a `data-theme`:
+
+```html
+<html lang="en" data-themes="light dark" data-theme="light">
+<link rel="icon" data-theme="light" href="…">
+<link rel="icon" data-theme="dark" href="…">
+<style data-deck="theme">…what both themes share…</style>
+<style data-deck="theme" data-theme="dark">…what dark changes…</style>
+…
+<img data-theme="light" src="logo-light.svg" alt="Light">
+<img data-theme="dark" src="logo-dark.svg" alt="Dark">
+```
+
+- An element, a style block or a favicon with `data-theme` is only there in
+  that theme; one without is there in every theme. The theme's CSS can also
+  key on `html[data-theme="dark"]`.
+- The theme is the author's, not the audience's: there is no key for it in the
+  show. In the edit view, the theme button in the toolbar gives the deck the
+  next one, as an edit you can undo; Save writes it to `<html>`. The
+  thumbnails and the presenter view follow.
+- **Save public copy…** keeps only the deck's theme: the elements, style
+  blocks and favicons of the others go.
+
 Photographs live beside the deck as ordinary files and are referenced by
 relative path. Inline small things such as logos and icons as SVG; don't
-base64 large images into the HTML.
+base64 large images into the slides.
+
+### Assets
+
+A deck that has to travel as one file, by email or chat, can carry its images
+and fonts in a block at its end, one per line. The slides name them:
+
+```html
+<img data-asset="team" alt="The team">
+<div style="background-image:var(--asset-team)"></div>
+<style>@font-face{font-family:"Brand";font-weight:700;src:local("asset:brand-bold")}</style>
+…
+<script type="application/json" data-deck="assets">
+{
+"team":"data:image/jpeg;base64,…",
+"brand-bold":"data:font/woff2;base64,…"
+}
+</script>
+</body>
+```
+
+- The names are letters, digits, `-` and `_`.
+- The data is in the file once. Saving, the thumbnails and the Suggest prompt
+  leave it out of the slides, so they stay short to read and to diff.
+- A public copy keeps only the assets it uses.
+- A deck without the block works as it does without this.
 
 ## Editing and suggesting
 
@@ -189,6 +242,9 @@ it looks.
 - Click an element to select it, then move, duplicate or delete it from the
   toolbar.
 - Type in the notes pane to change the speaker notes.
+- In a deck with themes, the theme button in the toolbar gives the deck the
+  next one. It is an edit of the whole deck: listed first, undone like any
+  other, written by Save.
 - Add, duplicate and delete slides from the toolbar, and drag a thumbnail to
   reorder. New slides come from the layouts in the deck's
   `<template data-deck="layouts">`, which you can change or add to.
@@ -204,7 +260,8 @@ it looks.
     so reload first if an agent or editor changed the file since you opened it.
   - **Save public copy…** makes a copy to send to your audience, named
     `…-public.html`: the deck as it is now, without the speaker notes, the
-    skipped slides, the layouts and the comments between the slides. The menu
+    skipped slides, the layouts and the comments between the slides. A deck with
+    themes keeps only its own. The menu
     says what it leaves out, then it asks where to put the copy in Chromium and
     downloads it elsewhere. The copy has no edit view, and not the code for it
     either; it still presents and prints.
@@ -215,7 +272,8 @@ it looks.
   area, then type the suggestion.
 - **Copy prompt** puts every suggestion on the clipboard as one Markdown prompt,
   each with its slide, its position and a selector for its element, ready to
-  paste into Claude Code or another coding agent.
+  paste into Claude Code or another coding agent. In a deck with themes, it says
+  which one the deck is in.
 - Suggestions are kept per deck in the browser's `localStorage`. One whose
   element has changed since is labelled **Changed**.
 

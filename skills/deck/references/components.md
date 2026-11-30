@@ -25,6 +25,17 @@ Attributes:
 - `data-auto="600"` on a section reveals its `.build` elements by themselves, one every N ms, as soon as the slide is shown. Without a number it is 500. `→` and `←` take over.
 - `data-skip` on a section skips the slide: it stays in the file and the edit view, and is left out of the show, the slide numbers and the print.
 
+## Themes
+
+```html
+<html lang="en" data-themes="light dark" data-theme="light">          <!-- the themes in the file, and the deck's -->
+<link rel="icon" data-theme="dark" href="…">                           <!-- a favicon of one theme -->
+<style data-deck="theme" data-theme="dark">…</style>                   <!-- what dark changes; the block without data-theme is shared -->
+<img data-theme="dark" src="logo-dark.svg" alt="Dark">                <!-- only there in that theme -->
+```
+
+Only mark what changes: an element without `data-theme` is there in every theme. The theme is chosen in the edit view, not in the show.
+
 ## Text
 
 ```html
@@ -116,7 +127,18 @@ The theme has no chart or quote styles. Draw a chart as inline SVG in a `.window
 Photos and screenshots are ordinary files next to `index.html`, referenced by a
 relative path: `<img src="photo.jpg" alt="…">`. Use `<img>`, not a CSS
 `background-image`, because backgrounds can go missing when printed to PDF.
-Never base64-encode a photo into the HTML.
+Never base64-encode a photo into a slide.
+
+For a deck that has to be one file with nothing beside it, put its images and fonts in a block at the end of the file, before `</body>`, one per line, and name them in the slides. Write the block with a script and never read it: it is large.
+
+```html
+<img data-asset="team" alt="…">                 <!-- also var(--asset-team) in CSS, and src:local("asset:team") in @font-face -->
+<script type="application/json" data-deck="assets">
+{
+"team":"data:image/jpeg;base64,…"
+}
+</script>
+```
 
 A common pattern is a photo beside text:
 

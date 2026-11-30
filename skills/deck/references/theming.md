@@ -89,3 +89,17 @@ h1,h2{font-family:var(--font-body);text-transform:uppercase;letter-spacing:.01em
 
 Override, don't fork: keep the engine blocks intact, so `deckfile update` can
 bring in later engine fixes without merge pain.
+
+## Several themes in one file
+
+A deck can carry two themes that share their layouts, two brands for example, and be given one or the other in the
+edit view. Keep what they share in the theme block, and put what one theme changes in a block of its own:
+
+```html
+<html lang="en" data-themes="light dark" data-theme="light">
+<style data-deck="theme">:root{--action:#C2310A}</style>
+<style data-deck="theme" data-theme="dark">:root{--action:#3D7BFF}</style>
+```
+
+Give the logos, icons and pictures of one theme `data-theme` too, side by side with the other theme's, and one
+`<link rel="icon">` per theme. A public copy keeps only the deck's theme.

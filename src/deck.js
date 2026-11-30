@@ -17,6 +17,10 @@
     data-auto="500" on a section       its builds reveal by themselves, one every 500 ms
     data-skip on a section             left out of the show, its numbers and the print; the edit view still shows it
     data-public on the stage           a public copy made in the edit view, to hand out: it has no edit view
+  Themes: data-themes="light dark" on <html> lists the themes in the file, data-theme="light" on <html> is the deck's.
+    data-theme="dark" on any element    there only in that theme: an element on a slide, a <style data-deck="theme">
+                                        block or a <link rel="icon"> in <head>. Without it, an element is in every theme.
+    The theme is chosen in the edit view and written by Save; a public copy keeps only that theme.
   The engine sets .current on the slide shown, .on on each build revealed, and adds a <span class="counter"> to every slide.
   URL: ?print opens the print dialog once loaded; ?presenter is the presenter window; ?view is one read-only slide, used
   for the presenter's panes and the edit view's thumbnails and layout previews.
@@ -62,6 +66,50 @@
   const RAIL_W = 216, PANE_W = 320, BAR_H = 52, STATUS_H = 32, NOTES_H = 160, GAP = 24;
   let railOn = true, paneOn = true;  // the side panes of the edit view are showing
   const OFF_SLIDE = '.counter, .s-notes';  // inside a slide, but not part of what it shows
+
+  // Themes. data-themes="a b" on <html> lists the themes in the file, data-theme on <html> is the one the deck has. An
+  // element, a style block or a favicon with data-theme="b" is only there in theme b; one without is there in every theme.
+  // Unlike the language, the theme is the author's: chosen in the edit view and written by Save, never by a viewer's key
+  const root = document.documentElement, themes = (root.dataset.themes || '').split(/\s+/).filter(Boolean);
+  let theme = themes.includes(root.dataset.theme) ? root.dataset.theme : themes[0];
+  const THEMED = 'head [data-theme], body [data-theme]';
+  // an element of another theme is marked data-theme-off, its style sheet is disabled and its favicon's rel is set aside
+  // in data-theme-rel; none of that is written to the file
+  function markTheme(el) {
+    const off = el.dataset.theme !== theme;
+    el.toggleAttribute('data-theme-off', off);
+    if (el.matches('style, link[rel~="stylesheet"]')) {
+      if (el.sheet) el.sheet.disabled = off;
+      else el.addEventListener('load', () => { el.sheet.disabled = el.hasAttribute('data-theme-off'); }, { once: true });
+    }
+    // a favicon is turned off by its rel, changed in place so that the file keeps its attributes in their order
+    if (off && el.matches('link[rel~="icon"]')) {
+      el.dataset.themeRel = el.getAttribute('rel');
+      el.setAttribute('rel', 'theme-off');
+    } else if (!off && el.dataset.themeRel !== undefined) {
+      el.setAttribute('rel', el.dataset.themeRel);
+      delete el.dataset.themeRel;
+    }
+  }
+  function drawTheme() {
+    if (themes.length < 2) return;
+    root.dataset.theme = theme;
+    document.querySelectorAll(THEMED).forEach(markTheme);
+  }
+  // give the deck theme t; the presenter view and the thumbnails follow
+  function setTheme(t) {
+    if (!themes.includes(t) || t === theme) return;
+    theme = t;
+    drawTheme();
+    drawNotes();
+    if (editing) {
+      drawEdit();
+      slides.forEach((s, n) => sendThumb(n));
+    }
+    sync();
+  }
+  const nextTheme = () => themes[(themes.indexOf(theme) + 1) % themes.length];
+  drawTheme();
 
   // the slide number, in a <span class="counter"> the engine appends to every slide; skipped slides have none and are not counted
   function renumber() {
@@ -132,7 +180,7 @@
   function sync() {
     if (mode !== 'deck' || !presenterWin || presenterWin.closed) return;
     const k = builds(slides[i]).filter(b => b.classList.contains('on')).length;
-    presenterWin.postMessage({ deck: 'state', i, k }, '*');
+    presenterWin.postMessage({ deck: 'state', i, k, theme }, '*');
   }
   // presenter: mirror the deck's state into the current and next panes, notes and labels
   function render(n, k) {
@@ -144,9 +192,9 @@
     // otherwise the next slide as it first appears (data-auto slides fully built, since that is where they end up)
     const nextBuild = left > 0 && slides[i].dataset.auto === undefined;
     const after = seek(i + 1, 1), all = shown();
-    pv.cur.contentWindow.postMessage({ deck: 'view', i, k }, '*');
-    pv.next.contentWindow.postMessage(nextBuild ? { deck: 'view', i, k: k + 1 }
-      : { deck: 'view', i: after, k: slides[after].dataset.auto !== undefined ? -1 : 0 }, '*');
+    pv.cur.contentWindow.postMessage({ deck: 'view', i, k, theme }, '*');
+    pv.next.contentWindow.postMessage(nextBuild ? { deck: 'view', i, k: k + 1, theme }
+      : { deck: 'view', i: after, k: slides[after].dataset.auto !== undefined ? -1 : 0, theme }, '*');
     pv.label.textContent = nextBuild ? 'Next build' : 'Next slide';
     pv.end.hidden = nextBuild || after !== i;
     pv.count.textContent = skips(slides[i]) ? 'Skipped slide' : `Slide ${all.indexOf(slides[i]) + 1} of ${all.length}`;
@@ -169,7 +217,7 @@
     help: 'M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM6.2 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-1 .8-1 1.4M8 11.6v.1',
     bubble: 'M3 2.5h10A1.5 1.5 0 0 1 14.5 4v6a1.5 1.5 0 0 1-1.5 1.5H8L4.5 14v-2.5H3A1.5 1.5 0 0 1 1.5 10V4A1.5 1.5 0 0 1 3 2.5z',
     save: 'M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11', down: 'M8 3v10M3.5 8.5 8 13l4.5-4.5', check: 'M3 8.5 6.5 12 13 4.5',
-    plus: 'M8 3v10M3 8h10', saveAs: 'M6.5 3v7M3.5 7l3 3 3-3M2.5 13.5h11M12.5 2v4M10.5 4h4', chevron: 'M4.5 6.5 8 10l3.5-3.5', skip: 'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 2.5l10 11'
+    plus: 'M8 3v10M3 8h10', theme: 'M8 1.5a6.5 6.5 0 0 0 0 13c.7 0 1.2-.5 1.2-1.2 0-.3-.1-.6-.3-.8-.2-.2-.3-.5-.3-.8 0-.7.5-1.2 1.2-1.2h1.4a3.3 3.3 0 0 0 3.3-3.3C14.5 4.1 11.6 1.5 8 1.5zM4.7 7.3h.01M6.3 4.6h.01M9.7 4.6h.01', saveAs: 'M6.5 3v7M3.5 7l3 3 3-3M2.5 13.5h11M12.5 2v4M10.5 4h4', chevron: 'M4.5 6.5 8 10l3.5-3.5', skip: 'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 2.5l10 11'
   };
   const icon = (name, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" ` +
     `stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
@@ -260,7 +308,12 @@
       pv.seen = Date.now();
       pv.link.hidden = true;
       // the heartbeat repeats the state every 2 s; only redraw when it changed
-      if (!pv.last || pv.last[0] !== m.i || pv.last[1] !== m.k) render(m.i, m.k);
+      const themeWas = theme;
+      if (m.theme && themes.includes(m.theme) && m.theme !== theme) {
+        theme = m.theme;
+        drawTheme();
+      }
+      if (!pv.last || pv.last[0] !== m.i || pv.last[1] !== m.k || themeWas !== theme) render(m.i, m.k);
     } else if (mode === 'view' && m.deck === 'view' && e.source === parent) {
       // the edit view sends a thumbnail the current HTML of its slide; only accepted from this deck's own origin
       if (m.html !== undefined && e.origin === self.origin) {
@@ -270,6 +323,8 @@
         slides[m.i].replaceWith(slide);
         slides[m.i] = slide;
       }
+      if (m.theme && themes.includes(m.theme)) theme = m.theme;
+      drawTheme();
       apply(m.i, m.k);
     }
   });
@@ -533,6 +588,7 @@
         html.editing #stage{left:var(--edit-x);top:var(--edit-y);box-shadow:0 0 0 calc(1px / var(--scale)) rgba(0,0,0,.16)}
         /* nothing moves here: outlines are measured from what is on the slide */
         html.editing .build{transition:none}
+        #edit-bar .e-theme{margin-left:4px}
         html.editing .slide,html.editing .slide *{animation:none!important}
         html.editing #edit-layer{display:block;position:absolute;inset:0;z-index:5;cursor:default;touch-action:none}
         /* marks sit in the scaled slide; dividing by --scale keeps their lines and numbers one size on screen.
@@ -695,6 +751,7 @@
       '<div class="e-slide-tools"><span class="e-tools-label">Slide</span>' + tool('e-do-add', 'New slide', 'plus') +
       tool('e-do-copy-slide', 'Duplicate slide', 'copy') + tool('e-do-skip-slide', 'Skip slide', 'skip') +
       tool('e-do-drop-slide', 'Delete slide', 'trash') + '</div>' +
+      (themes.length > 1 ? labelled('e-theme', '', 'theme', 'The theme of the deck, written by Save; a click gives it the next one') : '') +
       '<div class="e-mode">' + labelled('e-mode-edit', 'Edit', 'pencil', 'A click on the slide selects, a double-click types') +
       labelled('e-mode-suggest', 'Suggest', 'bubble', 'A click on the slide suggests a change') + '</div>' +
       tool('e-do-undo', 'Undo', 'reset') +
@@ -792,6 +849,7 @@
       '.e-present': () => act('s')
     };
     for (const [selector, fn] of Object.entries(clicks)) bar.querySelector(selector).addEventListener('click', fn);
+    bar.querySelector('.e-theme')?.addEventListener('click', () => changeTheme(nextTheme()));
     ed.undo.disabled = true;
     status.querySelector('.e-notes').addEventListener('click', () => act('n'));
     // a side pane folds away, and the slide takes its room; for this visit only
@@ -1087,7 +1145,7 @@
   const slideOf = el => slides.find(x => x.contains(el));
   const ownClasses = el => [...el.classList].filter(c => c !== 'on' && c !== 'current');
   function headingOf(slide) {
-    const h = slide.querySelector('h1, h2, h3, blockquote');
+    const h = slide?.querySelector('h1, h2, h3, blockquote');
     return h ? clip(textOf(h), 60) : '';
   }
   // what a suggestion records about its element: how the deck writes it, and where to find it again
@@ -1271,13 +1329,15 @@
     ed.editClear.disabled = !ed.unsaved.length;
     const list = [];
     let shown = null;
-    [...ed.unsaved].sort((x, y) => slides.indexOf(x.slide) - slides.indexOf(y.slide)).forEach(c => {
-      const n = slides.indexOf(c.slide);
+    // an edit of the whole deck (its theme) has no slide, and comes first
+    const at = c => c.slide === null ? -2 : slides.indexOf(c.slide);
+    [...ed.unsaved].sort((x, y) => at(x) - at(y)).forEach(c => {
+      const n = at(c);
       if (n !== shown) {
         shown = n;
         const head = headingOf(c.slide), label = ed.slideLabels[n] ||= slideLabel(n);
         label.className = 'e-slide' + (n === i ? ' e-cur' : '');
-        label.textContent = n < 0 ? 'Deleted slides' : `Slide ${n + 1}${head ? ' · ' + head : ''}`;
+        label.textContent = n === -2 ? 'Whole deck' : n < 0 ? 'Deleted slides' : `Slide ${n + 1}${head ? ' · ' + head : ''}`;
         list.push(label);
       }
       list.push(c.row ||= unsavedRow(c));
@@ -1330,6 +1390,11 @@
     drawUnsaved();
     ed.hover.hidden = true;
     ed.where.textContent = `Slide ${i + 1} of ${slides.length}`;
+    const themeButton = document.querySelector('#edit-bar .e-theme');
+    if (themeButton) {
+      themeButton.lastChild.textContent = theme;
+      themeButton.setAttribute('aria-label', `Theme: ${theme}, change to ${nextTheme()}`);
+    }
     ed.thumbs.forEach((t, n) => {
       t.classList.toggle('e-cur', n === i);
       t.classList.toggle('e-skip', skips(slides[n]));
@@ -1370,9 +1435,11 @@
     const parts = decodeURIComponent(location.pathname).split('/');
     const last = parts.pop() || 'index.html';
     const file = last === 'index.html' ? [parts.filter(Boolean).pop(), last].filter(Boolean).join('/') : last;
+    const themed = themes.length > 1 ? `The deck has the themes ${themes.join(' and ')}, and is in ${theme}: an element with ` +
+      'data-theme is only there in that theme. ' : '';
     return `Improve the deck \`${file}\` with the suggestions below. Slides are the \`<section class="slide">\` elements, ` +
       'numbered from 1 in document order. Positions are in the 1920×1080 slide frame, origin top left. ' +
-      'Each Element is a CSS selector for it in the deck as it was when suggested. ' +
+      'Each Element is a CSS selector for it in the deck as it was when suggested. ' + themed +
       "Keep to the deck's existing conventions.\n\n" +
       ed.items.filter(s => s.note.trim()).map((s, n) =>
         `## ${n + 1}. Slide ${s.slide + 1}${s.heading ? ': ' + s.heading : ''}\n\n` +
@@ -1409,7 +1476,7 @@
   // the element next to this one, passing over the engine's counter and the notes
   function neighbour(el, step) {
     do el = step < 0 ? el.previousElementSibling : el.nextElementSibling;
-    while (el?.matches(OFF_SLIDE));
+    while (el?.matches(OFF_SLIDE) || el?.hasAttribute('data-theme-off'));
     return el;
   }
   function select(el) {
@@ -1586,8 +1653,16 @@
     slides.forEach((s, n) => sendThumb(n));
     afterChange();
   }
+  // Give the deck another theme, as an edit of the whole deck: it has no slide, and keeps the theme it had
+  function changeTheme(to) {
+    settle();
+    remember({ slide: null, theme, what: 'Changed theme', detail: `${theme} → ${to}`, op: { kind: 'theme', to } });
+    setTheme(to);
+    afterChange();
+  }
   function afterChange(showing = slides[i]) {
     const sel = ed.sel;
+    drawTheme();  // a slide put back or added carries the marks of the theme it was copied in
     relocate();
     saveSuggestions();
     showSlide(showing);
@@ -1601,10 +1676,11 @@
     // an edit not saved yet is as if it never happened; taking back a saved one is an edit in itself
     const index = ed.unsaved.indexOf(last);
     if (index < 0) {
-      const state = last.order ? { order: [...slides] } : { tree: twin(last.slide) };
+      const state = last.order ? { order: [...slides] } : last.theme !== undefined ? { theme } : { tree: twin(last.slide) };
       ed.unsaved.push({ slide: last.slide, ...state, what: 'Undid: ' + last.what, detail: last.detail, undone: last });
     } else ed.unsaved.splice(index, 1);
     if (last.order) arrange(last.order);
+    else if (last.theme !== undefined) setTheme(last.theme);
     else putBack(last.slide, twin(last.tree));
     afterChange(last.slide);
   }
@@ -1616,6 +1692,18 @@
   // saved edits always go, as they only work in order, and so do the edits on a slide whose adding goes
   function without(c) {
     const later = ed.unsaved.slice(ed.unsaved.indexOf(c) + 1), gone = [c], kept = [];
+    // a theme edit sets the theme, so without it the deck has the theme it had before, or the one a later edit gave it
+    if (c.theme !== undefined) {
+      let theme = c.theme;
+      later.filter(x => x.theme !== undefined).forEach(x => {
+        if (x.undone) gone.push(x);
+        else {
+          kept.push({ record: x, was: { theme } });
+          theme = x.op.to;
+        }
+      });
+      return { theme, gone, kept };
+    }
     if (c.order) {
       let order = c.order;
       later.forEach(x => {
@@ -1638,7 +1726,7 @@
   }
   // an Undid row goes back to before that undo, so what it undid can be undone again
   function removeEdit(c) {
-    const { root, order, gone, kept } = without(c);
+    const { root, order, theme: to, gone, kept } = without(c);
     for (const x of gone.reverse()) {
       ed.unsaved.splice(ed.unsaved.indexOf(x), 1);
       if (x.undone) {
@@ -1649,6 +1737,7 @@
     }
     kept.forEach(k => Object.assign(k.record, k.was));
     if (order) arrange(order);
+    else if (to !== undefined) setTheme(to);
     else putBack(c.slide, root);
     afterChange(c.slide);
   }
@@ -1656,7 +1745,7 @@
   function sendThumb(n) {
     if (ed.thumbs[n]) sendView(ed.thumbs[n].querySelector('iframe'), slides[n].outerHTML);
   }
-  const sendView = (f, html) => f.contentWindow.postMessage({ deck: 'view', i: 0, k: -1, html }, '*');
+  const sendView = (f, html) => f.contentWindow.postMessage({ deck: 'view', i: 0, k: -1, html, theme }, '*');
   function textNodes(el) {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t = [];
     while (w.nextNode()) t.push(w.currentNode);
@@ -1719,6 +1808,8 @@
     change?.(copy);
     copy.querySelectorAll('#notes, #deck-controls, #edit-bar, #edit-rail, #edit-status, #edit, #edit-ask, #edit-layer, #edit-layouts, #edit-copy, #edit-css, .slide > .counter:last-child').forEach(n => n.remove());
     copy.querySelectorAll('.slide.current').forEach(s => s.classList.remove('current'));
+    copy.querySelectorAll('[data-theme-off]').forEach(x => x.removeAttribute('data-theme-off'));
+    copy.querySelectorAll('[data-theme-rel]').forEach(x => { x.setAttribute('rel', x.dataset.themeRel); x.removeAttribute('data-theme-rel'); });
     copy.querySelectorAll('.build.on').forEach(b => b.classList.remove('on'));
     copy.classList.remove('editing');
     ['--scale', '--edit-rail', '--edit-pane', '--edit-x', '--edit-y'].forEach(p => copy.style.removeProperty(p));
@@ -1741,7 +1832,8 @@
     if (!on) return;
     const n = slides.length - shown().length;
     ed.copyBox.querySelector('.e-copy-go small').textContent = 'A copy to send to your audience, without the speaker notes, ' +
-      (n ? `the ${n} skipped slide${n > 1 ? 's' : ''}` : 'any skipped slides') + ', the comments between the slides and the edit view.';
+      (n ? `the ${n} skipped slide${n > 1 ? 's' : ''}` : 'any skipped slides') + ', the comments between the slides and the edit view' +
+      (themes.length > 1 ? `, in the ${theme} theme only.` : '.');
     const r = ed.save.getBoundingClientRect();
     ed.copyBox.style.top = r.bottom + 4 + 'px';
     ed.copyBox.style.right = innerWidth - r.right + 'px';
@@ -1758,6 +1850,11 @@
       while (w.nextNode()) out.push(w.currentNode);
       [...out, ...copy.querySelectorAll('.s-notes, .slide[data-skip], template[data-deck="layouts"]')].forEach(drop);
       all.setAttribute('data-public', '');
+      // only the deck's theme
+      if (themes.length > 1) {
+        copy.querySelectorAll(THEMED).forEach(x => { if (x.dataset.theme !== theme) drop(x); });
+        copy.removeAttribute('data-themes');
+      }
       const engine = copy.querySelector('script[data-deck="engine"]');
       if (engine) engine.textContent = engine.textContent.replace(/\n *\/\/ -+ the edit view[\s\S]*\/\/ -+ end of the edit view[^\n]*/, '');
     });

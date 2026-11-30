@@ -15,6 +15,9 @@ html,body{margin:0;height:100%;overflow:hidden}
 .build.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.build{transition:none}}
 
+/* themes: an element of another theme than the deck's */
+[data-theme-off]{display:none!important}
+
 /* speaker notes: placed by the presenter and edit views */
 #notes{overflow:auto}
 #notes::before{content:"Speaker notes";display:block}

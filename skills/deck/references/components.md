@@ -25,6 +25,17 @@ Attributes:
 - `data-auto="600"` on a section reveals its `.build` elements by themselves, one every N ms, as soon as the slide is shown. Without a number it is 500. `→` and `←` take over.
 - `data-skip` on a section skips the slide: it stays in the file and the edit view, and is left out of the show, the slide numbers and the print.
 
+## Themes
+
+```html
+<html lang="en" data-themes="light dark" data-theme="light">          <!-- the themes in the file, and the deck's -->
+<link rel="icon" data-theme="dark" href="…">                           <!-- a favicon of one theme -->
+<style data-deck="theme" data-theme="dark">…</style>                   <!-- what dark changes; the block without data-theme is shared -->
+<img data-theme="dark" src="logo-dark.svg" alt="Dark">                <!-- only there in that theme -->
+```
+
+Only mark what changes: an element without `data-theme` is there in every theme. The theme is chosen in the edit view, not in the show.
+
 ## Text
 
 ```html

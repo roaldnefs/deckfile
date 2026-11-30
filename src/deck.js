@@ -17,6 +17,8 @@
     data-auto="500" on a section       its builds reveal by themselves, one every 500 ms
     data-skip on a section             left out of the show, its numbers and the print; the edit view still shows it
     data-public on the stage           a public copy made in the edit view, to hand out: it has no edit view
+    id="part-2" on a section           <a href="#part-2"> shows that slide, all its builds hidden, and so does
+                                        deck.html#part-2 when the deck opens; an agenda can link each part to its section
   The engine sets .current on the slide shown, .on on each build revealed, and adds a <span class="counter"> to every slide.
   URL: ?print opens the print dialog once loaded; ?presenter is the presenter window; ?view is one read-only slide, used
   for the presenter's panes and the edit view's thumbnails and layout previews.
@@ -111,6 +113,12 @@
   }
   // where a deck opens when the current slide is skipped: on the next one shown, or else the one before
   const land = () => seek(seek(i, 1), -1);
+  // the place of the slide a #part-2 names, or -1; a skipped slide is a place to link to, as from the edit view
+  const slideNamed = hash => {
+    let id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch {}  // a stray % is no escape
+    return id ? slides.findIndex(s => s.id === id) : -1;
+  };
   function next() {
     clearTimeout(autoTimer);
     const b = builds(slides[i]).find(x => !x.classList.contains('on'));
@@ -279,7 +287,11 @@
   const stage = document.getElementById('stage');
   let swiped = false, tx = 0, ty = 0;
   stage.addEventListener('click', e => {
-    if (swiped || editing || e.target.closest('a, button, input, select, textarea, label, summary, video, audio')) return;
+    if (swiped || editing) return;
+    // a link to a slide of the deck shows it, as a jump; the address keeps no #, so a refresh stays where the show is
+    const link = e.target.closest('a[href^="#"]'), to = link ? slideNamed(link.getAttribute('href')) : -1;
+    if (to >= 0) { e.preventDefault(); return show(to); }
+    if (e.target.closest('a, button, input, select, textarea, label, summary, video, audio')) return;
     (e.clientX < innerWidth * 0.3 ? prev : next)();
   });
   // swipe on touch: left is forward, right is back; a swipe suppresses the click that follows it
@@ -347,8 +359,22 @@
   }
   addEventListener('resize', fit);
   fit();
+  // deck.html#part-2 opens on that slide; then the # goes, so a refresh stays on the slide shown
+  const asked = mode === 'deck' ? slideNamed(location.hash) : -1;
+  const dropHash = () => history.replaceState(history.state, '', location.href.split('#')[0]);
+  if (asked >= 0) {
+    i = asked;
+    dropHash();
+  }
   // a refresh in the edit view is about to return to it, on the same slide
-  show(store.get(EDIT_KEY) ? i : land());
+  show(asked >= 0 || store.get(EDIT_KEY) ? i : land());
+  // a # typed in the address of the open deck is no reload: show that slide too, then drop the # again
+  if (mode === 'deck') addEventListener('hashchange', () => {
+    const to = slideNamed(location.hash);
+    if (to < 0) return;
+    dropHash();
+    show(to);
+  });
   // keep the screen awake while the deck shows; the browser drops the lock when the tab is hidden, and may refuse it
   const awake = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
   if (mode !== 'view') { awake(); document.addEventListener('visibilitychange', awake); }

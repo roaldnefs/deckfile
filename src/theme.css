@@ -78,6 +78,12 @@ ul li:last-child{border-bottom:1px solid var(--line)}
 .agenda li:last-child{border-bottom:1px solid var(--line)}
 .agenda li::before{content:counter(agenda,decimal-leading-zero);flex:0 0 96px;
   font:500 22px/1 var(--font-mono);letter-spacing:.06em;color:var(--accent)}
+/* a line that links to its part, with what is in it as an optional second span; all of the line but its number is the link */
+.agenda a{flex:1;display:flex;align-items:baseline;justify-content:space-between;margin:-26px 0;padding:26px 0;text-decoration:none}
+.agenda a::after{content:"→";color:var(--accent)}
+.agenda a:hover{color:var(--accent)}
+.agenda a>span:first-child{flex:0 0 440px}
+.agenda a>.small{flex:1;font:400 32px/1.2 var(--font-body)}
 small,.small{font-size:24px;letter-spacing:0;color:var(--muted)}
 code{font:400 .88em var(--font-mono);letter-spacing:0}
 a{color:inherit}

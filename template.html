@@ -162,6 +162,12 @@ ul li:last-child{border-bottom:1px solid var(--line)}
 .agenda li:last-child{border-bottom:1px solid var(--line)}
 .agenda li::before{content:counter(agenda,decimal-leading-zero);flex:0 0 96px;
   font:500 22px/1 var(--font-mono);letter-spacing:.06em;color:var(--accent)}
+/* a line that links to its part, with what is in it as an optional second span; all of the line but its number is the link */
+.agenda a{flex:1;display:flex;align-items:baseline;justify-content:space-between;margin:-26px 0;padding:26px 0;text-decoration:none}
+.agenda a::after{content:"→";color:var(--accent)}
+.agenda a:hover{color:var(--accent)}
+.agenda a>span:first-child{flex:0 0 440px}
+.agenda a>.small{flex:1;font:400 32px/1.2 var(--font-body)}
 small,.small{font-size:24px;letter-spacing:0;color:var(--muted)}
 code{font:400 .88em var(--font-mono);letter-spacing:0}
 a{color:inherit}
@@ -244,7 +250,22 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 2 · what is in the file, row by row -->
+<!-- 2 · agenda, each line a link to its part -->
+<section class="slide">
+  <div class="kicker">Agenda</div>
+  <h2>Three parts</h2>
+  <p class="sub">Each is a link: <code>href="#write"</code> goes to <code>id="write"</code>.</p>
+  <ol class="agenda">
+    <li><a href="#write"><span>Write</span><span class="small">Markup, classes, builds, speaker notes and theme</span></a></li>
+    <li><a href="#present"><span>Present</span><span class="small">The presenter view, the keys and a PDF</span></a></li>
+    <li><a href="#change"><span>Change</span><span class="small">Edits in the browser, suggestions and updates</span></a></li>
+  </ol>
+  <div class="s-notes">
+    <p>Click a part to go to it. The links also work in the PDF, and adding #present to the address opens the deck on that part.</p>
+  </div>
+</section>
+
+<!-- 3 · what is in the file, row by row -->
 <section class="slide">
   <div class="kicker">Overview</div>
   <h2>Everything is in one file</h2>
@@ -259,8 +280,8 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 3 · section divider -->
-<section class="slide dark divider">
+<!-- 4 · section divider -->
+<section class="slide dark divider" id="write">
   <div class="kicker">01</div>
   <h1>Write</h1>
   <div class="s-notes">
@@ -268,7 +289,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 4 · markup and what it renders -->
+<!-- 5 · markup and what it renders -->
 <section class="slide">
   <div class="kicker">01 · Write</div>
   <h2>A slide is a section</h2>
@@ -299,7 +320,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 5 · the classes of the theme -->
+<!-- 6 · the classes of the theme -->
 <section class="slide">
   <div class="kicker">01 · Write</div>
   <h2>Classes lay it out</h2>
@@ -323,7 +344,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 6 · builds, by hand -->
+<!-- 7 · builds, by hand -->
 <section class="slide">
   <div class="kicker">01 · Write</div>
   <h2>A build waits for a press</h2>
@@ -338,7 +359,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 7 · builds, on a timer -->
+<!-- 8 · builds, on a timer -->
 <section class="slide" data-auto="600">
   <div class="kicker">01 · Write</div>
   <h2>data-auto reveals them on a timer</h2>
@@ -353,7 +374,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 8 · speaker notes -->
+<!-- 9 · speaker notes -->
 <section class="slide">
   <div class="kicker">01 · Write</div>
   <h2>Speaker notes live inside the slide</h2>
@@ -378,7 +399,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 9 · theme tokens -->
+<!-- 10 · theme tokens -->
 <section class="slide">
   <div class="kicker">01 · Write</div>
   <h2>A theme is a set of CSS tokens</h2>
@@ -405,8 +426,8 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 10 · section divider -->
-<section class="slide dark divider">
+<!-- 11 · section divider -->
+<section class="slide dark divider" id="present">
   <div class="kicker">02</div>
   <h1>Present</h1>
   <div class="s-notes">
@@ -414,7 +435,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 11 · presenter view -->
+<!-- 12 · presenter view -->
 <section class="slide">
   <div class="kicker">02 · Present</div>
   <h2>S opens the presenter view</h2>
@@ -437,7 +458,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
         <rect x="62" y="342" width="150" height="9" rx="2" fill="#111110"/><rect x="62" y="374" width="120" height="9" rx="2" fill="#111110"/>
         <rect x="208.5" y="476.5" width="220" height="42" rx="4" fill="none" stroke="#F2F2EF" stroke-opacity=".2"/>
         <path d="M232 488l-9 10 9 10M404 488l9 10-9 10" fill="none" stroke="#F2F2EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="318" y="502" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500" letter-spacing="1">SLIDE 11 OF 18</text>
+        <text x="318" y="502" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500" letter-spacing="1">SLIDE 12 OF 19</text>
         <text x="634" y="88" fill="#8F8F8A" font-size="11" font-weight="500" letter-spacing="1">NEXT SLIDE</text>
         <rect x="634" y="100" width="300" height="169" rx="3" fill="#F7F6F2"/>
         <path d="M652 120.5h264" stroke="#111110" stroke-opacity=".16"/>
@@ -455,7 +476,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 12 · keys -->
+<!-- 13 · keys -->
 <section class="slide">
   <div class="kicker">02 · Present</div>
   <h2>The keyboard steers the deck</h2>
@@ -472,7 +493,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 13 · print -->
+<!-- 14 · print -->
 <section class="slide">
   <div class="kicker">02 · Present</div>
   <h2>P prints the deck to PDF</h2>
@@ -487,8 +508,8 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 14 · section divider -->
-<section class="slide dark divider">
+<!-- 15 · section divider -->
+<section class="slide dark divider" id="change">
   <div class="kicker">03</div>
   <h1>Change</h1>
   <div class="s-notes">
@@ -496,7 +517,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 15 · edit view -->
+<!-- 16 · edit view -->
 <section class="slide">
   <div class="kicker">03 · Change</div>
   <h2>E opens the edit view</h2>
@@ -529,7 +550,7 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
         <rect x="178" y="140" width="488" height="42" rx="2" fill="none" stroke="#FF9500" stroke-width="2.5"/>
         <path d="M178 119h26a2 2 0 0 1 2 2v19h-28z" fill="#007AFF"/><text x="192" y="134" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">01</text>
         <rect x="186.5" y="194.5" width="360" height="104" rx="4" fill="#fff" stroke="#C9C9C5"/>
-        <text x="202" y="220" fill="#6B6B66" font-size="13">Slide 8 › h2 "A heading that says…"</text>
+        <text x="202" y="220" fill="#6B6B66" font-size="13">Slide 9 › h2 "A heading that says…"</text>
         <text x="202" y="248" fill="#111110" font-size="16">Make this one line shorter</text>
         <path transform="translate(474 266)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
         <rect x="506" y="260" width="28" height="28" rx="3" fill="#111110"/><path d="M520 281v-14m-6 6 6-6 6 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -538,14 +559,14 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
         <rect x="142" y="458" width="380" height="8" rx="2" fill="#C9C9C5"/><rect x="142" y="478" width="280" height="8" rx="2" fill="#C9C9C5"/>
         <rect x="726" y="45" width="234" height="525" fill="#FAFAF8"/><path d="M726.5 45v525M726 88.5h234" stroke="#D6D6D2"/>
         <text x="744" y="72" fill="#111110" font-size="11" font-weight="500" letter-spacing="1">SUGGESTIONS</text>
-        <text x="744" y="116" fill="#6B6B66" font-size="12" font-weight="600">Slide 8 · A heading…</text>
+        <text x="744" y="116" fill="#6B6B66" font-size="12" font-weight="600">Slide 9 · A heading…</text>
         <text x="744" y="142" fill="#007AFF" font-size="11" font-weight="600">01</text>
         <text fill="#111110" font-size="14"><tspan x="768" y="142">Make this one line</tspan><tspan x="768" dy="19">shorter</tspan></text>
         <path d="M726 520.5h234" stroke="#D6D6D2"/>
         <rect x="744" y="530" width="108" height="26" rx="3" fill="#111110"/><text x="798" y="548" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Copy prompt</text>
         <path transform="translate(884 535)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="906" y="548" fill="#111110" font-size="13">Clear</text>
         <rect y="570" width="960" height="30" fill="#EFEFEC"/><path d="M0 570.5h960" stroke="#D6D6D2"/>
-        <text x="18" y="590" fill="#6B6B66" font-size="12">Slide 8 of 18</text>
+        <text x="18" y="590" fill="#6B6B66" font-size="12">Slide 9 of 19</text>
         <path transform="translate(878 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM6 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
         <path transform="translate(904 577)" d="M3.5 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
         <path transform="translate(930 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
@@ -557,16 +578,16 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   </div>
 </section>
 
-<!-- 16 · the prompt it writes -->
+<!-- 17 · the prompt it writes -->
 <section class="slide">
   <div class="kicker">03 · Change</div>
   <h2>Copy prompt collects every suggestion</h2>
   <p class="sub">Paste it into Claude Code or another coding agent. It names the file, the slide and the element.</p>
-  <div class="term">## 1. Slide 8: Speaker notes live inside the slide
+  <div class="term">## 1. Slide 9: Speaker notes live inside the slide
 
 Where: box x 120-1520, y 176-255, on `h2` "Speaker notes live inside the slide"
 
-Element: `#stage &gt; section:nth-child(8) &gt; h2:nth-child(2)`
+Element: `#stage &gt; section:nth-child(9) &gt; h2:nth-child(2)`
 
 Suggestion: <span class="w">Make this heading shorter</span></div>
   <div class="s-notes">
@@ -574,7 +595,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   </div>
 </section>
 
-<!-- 17 · updating -->
+<!-- 18 · updating -->
 <section class="slide">
   <div class="kicker">03 · Change</div>
   <h2>Updating replaces only the engine</h2>
@@ -589,7 +610,7 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   </div>
 </section>
 
-<!-- 18 · closing -->
+<!-- 19 · closing -->
 <section class="slide dark closing">
   <div class="kicker">Start</div>
   <h1>Start from template.html</h1>
@@ -626,6 +647,8 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
     data-auto="500" on a section       its builds reveal by themselves, one every 500 ms
     data-skip on a section             left out of the show, its numbers and the print; the edit view still shows it
     data-public on the stage           a public copy made in the edit view, to hand out: it has no edit view
+    id="part-2" on a section           <a href="#part-2"> shows that slide, all its builds hidden, and so does
+                                        deck.html#part-2 when the deck opens; an agenda can link each part to its section
   The engine sets .current on the slide shown, .on on each build revealed, and adds a <span class="counter"> to every slide.
   URL: ?print opens the print dialog once loaded; ?presenter is the presenter window; ?view is one read-only slide, used
   for the presenter's panes and the edit view's thumbnails and layout previews.
@@ -720,6 +743,12 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   }
   // where a deck opens when the current slide is skipped: on the next one shown, or else the one before
   const land = () => seek(seek(i, 1), -1);
+  // the place of the slide a #part-2 names, or -1; a skipped slide is a place to link to, as from the edit view
+  const slideNamed = hash => {
+    let id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch {}  // a stray % is no escape
+    return id ? slides.findIndex(s => s.id === id) : -1;
+  };
   function next() {
     clearTimeout(autoTimer);
     const b = builds(slides[i]).find(x => !x.classList.contains('on'));
@@ -888,7 +917,11 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   const stage = document.getElementById('stage');
   let swiped = false, tx = 0, ty = 0;
   stage.addEventListener('click', e => {
-    if (swiped || editing || e.target.closest('a, button, input, select, textarea, label, summary, video, audio')) return;
+    if (swiped || editing) return;
+    // a link to a slide of the deck shows it, as a jump; the address keeps no #, so a refresh stays where the show is
+    const link = e.target.closest('a[href^="#"]'), to = link ? slideNamed(link.getAttribute('href')) : -1;
+    if (to >= 0) { e.preventDefault(); return show(to); }
+    if (e.target.closest('a, button, input, select, textarea, label, summary, video, audio')) return;
     (e.clientX < innerWidth * 0.3 ? prev : next)();
   });
   // swipe on touch: left is forward, right is back; a swipe suppresses the click that follows it
@@ -956,8 +989,22 @@ Suggestion: <span class="w">Make this heading shorter</span></div>
   }
   addEventListener('resize', fit);
   fit();
+  // deck.html#part-2 opens on that slide; then the # goes, so a refresh stays on the slide shown
+  const asked = mode === 'deck' ? slideNamed(location.hash) : -1;
+  const dropHash = () => history.replaceState(history.state, '', location.href.split('#')[0]);
+  if (asked >= 0) {
+    i = asked;
+    dropHash();
+  }
   // a refresh in the edit view is about to return to it, on the same slide
-  show(store.get(EDIT_KEY) ? i : land());
+  show(asked >= 0 || store.get(EDIT_KEY) ? i : land());
+  // a # typed in the address of the open deck is no reload: show that slide too, then drop the # again
+  if (mode === 'deck') addEventListener('hashchange', () => {
+    const to = slideNamed(location.hash);
+    if (to < 0) return;
+    dropHash();
+    show(to);
+  });
   // keep the screen awake while the deck shows; the browser drops the lock when the tab is hidden, and may refuse it
   const awake = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
   if (mode !== 'view') { awake(); document.addEventListener('visibilitychange', awake); }
